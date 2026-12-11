@@ -251,6 +251,18 @@ stores the identifier in its own `workflow` attribute, and
 lead or action context. Read that file before adding a workflow, and reuse an
 existing one rather than defining a second identifier for the same job.
 
+Instructions the platform runs on its own are **not** workflows and do not
+belong in that catalogue. They live in `livarava/ai/chat/instructions.py`, in
+its `SYSTEM` registry, following `livarava/bridge/whatsapp/instructions.py`. A
+chat resolves its workflow name against `Workflow.INSTRUCTIONS` alone, so
+nothing in `SYSTEM` is reachable from a conversation, and a caller sends it
+through the AI facade itself. Because no chat consumes the result, a `SYSTEM`
+instruction is free of the JSON envelope the workflows below require, and
+states its own output contract. `context_manager` is the first entry: it
+compresses conversation history and records into the smallest high-signal
+context at a caller-named level - day, week, month, quarter or event - keeping
+a Core layer under 1500 tokens and a Timeline of calendar summaries.
+
 | Identifier | Purpose | Used by |
 |------------|---------|---------|
 | `guest_post_chat` | Guides a user through publishing an article step by step, collecting title, image URL and content, then returning the SEO-optimized HTML and a draft status for confirmation | not called |
@@ -260,6 +272,7 @@ existing one rather than defining a second identifier for the same job.
 | `guest_post_categories` | Picks one to three categories strictly from a supplied list, or `Uncategorized` | `livarava-www`, the guest post form |
 | `guest_post_tags` | Produces three to eight Title Case tags for a post, or `General` | `livarava-www`, the guest post form |
 | `lead_assistant` | Acts as a senior sales manager on a lead: discovery, qualification, objections and the next funnel step | `livarava-business`, the project and lead Assistant |
+| `lead_action_import` | Extracts CRM journal events from a pasted manager-customer conversation, read as a `[batch]` section followed by a `[conversation]` marker. `Chat.prepare_context_messages` omits the author's global assistant instructions for this workflow, so personal settings cannot override the extraction rules | no client caller; covered by `test_chat_context` and `test_chat_workflow` |
 | `mail_assistant` | Acts as an email communication assistant: understands a message's intent, summarizes a thread, drafts a reply, never claims a mailbox action it did not perform | `livarava-mail`; the panel also sends its own `instructions` |
 | `page_assistant` | Acts as a senior frontend developer for LivaRava Sites: creates and improves page markup, Bootstrap-first, CMS-ready | `livarava-sites` |
 

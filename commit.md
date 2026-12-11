@@ -110,3 +110,4 @@ The message begins with exactly one indicator, followed by a space:
   otherwise assume it did, for example a credential that still needs rotating
   or a caller that still needs fixing.
 - Do not paste file listings, diffs, command output or lint logs.
+- Do not add `Co-authored-by` trailers or any AI-assistant signature lines.

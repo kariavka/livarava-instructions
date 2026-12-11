@@ -11,6 +11,39 @@ applyTo: "**/*.scss, **/*.css, **/package.json, **/package-lock.json, **/yarn.lo
 - Adapt to the target project's existing architecture; do not copy another project blindly.
 - Avoid unrelated edits and do not overwrite user changes.
 
+## Bootstrap first
+
+These projects ship Bootstrap 5.3. A custom class is what you write when
+Bootstrap has nothing to say, not the first thing you reach for.
+
+- Express layout, spacing, colour, typography, borders, display and alignment
+  with Bootstrap utilities in the markup: `d-flex`, `flex-column`,
+  `align-items-center`, `justify-content-center`, `text-center`, `gap-3`,
+  `mb-3`, `p-4`, `small`, `fs-5`, `fw-bold`, `text-uppercase`, `text-muted`,
+  `text-success`, `font-monospace`, `text-break`, `rounded`, `bg-light`,
+  `w-100`, `h-100`, `flex-fill`.
+- Look for a Bootstrap **component** before building the behaviour by hand.
+  `modal-dialog-scrollable` gives a modal a fixed body that scrolls;
+  `ProgressBar` with `animated` gives a striped indeterminate bar;
+  `form-control-sm` sizes a field. A hand-rolled equivalent is a defect, not a
+  style choice.
+- Write a custom class only for what no utility expresses: a value outside the
+  scale (a 100px glyph), a keyframe animation, a dimension reserved so the
+  layout cannot shift, or a selector that has to reach an element you do not
+  render (a third-party toggle, an injected `svg`).
+- Never wrap utilities in a custom class to rename them. A class whose body is
+  `display: flex; align-items: center; gap: 0.4rem` is three utilities spelled
+  twice, and the markup no longer says what it does.
+- Prefer a nonbreaking space or an always-rendered element over a custom
+  reserved height, where that is enough to stop a layout shift.
+- Name what survives after the component it belongs to, keep it in the
+  stylesheet that owns that component, and put a comment on it saying which
+  utility was missing. That comment is what stops the next reader from adding
+  a second one.
+- When reporting the work, give the number of custom classes added and
+  removed. "Replaced 13 custom classes with Bootstrap utilities, 4 remain"
+  is the claim; "cleaned up the styles" is not.
+
 ## Discovery before edits
 
 - Inventory stylesheets, app entry points, and all style imports.
