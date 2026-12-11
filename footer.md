@@ -30,6 +30,7 @@ applyTo: "**/components/**/footer/**, **/styles/footer.scss, **/lib/Navigation.j
 - In `livarava-www`, place the language selector in its own full-width row above the Footer menu, separated from the menu by a horizontal rule. Keep it horizontally stretched and compact in height, with a clear label and the current language selected.
 - The language selector is specific to `livarava-www`. Do not add it to `livarava-mail` or other projects unless explicitly requested for that project.
 - Menu sections go in the top block; the logo, social links, and version/copyright go in the bottom block. Separate these blocks with a horizontal rule.
+- Render the Cookie settings control as a separate row below the copyright line (as in `livarava-www`), not inline with the copyright text.
 - Keep the large menu line spacing scoped to the menu block (`.footer-menu`); the rest of the Footer uses a normal line height.
 - Keep responsive Footer layout and durable presentation rules in `footer.scss`.
 - Show the Footer by default. Hide it only on pages that need the full screen (for example a mail client) by passing an explicit `hideFooter` prop to the page wrapper, not by checking authentication.
