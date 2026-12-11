@@ -58,11 +58,11 @@ Header components live together in `components/common/header/`. Keep exactly the
   - Brand: `.header-site-title`
   - Actions: `.header-action-trigger`, `.header-guest-actions`
   - Shared panel base: `.header-menu-panel`
-  - Services: `.header-services`, `.header-services-heading`, `.header-services-link`
+  - Services: `.header-services`, `.header-services-layout`, `.header-services-sections`, `.header-services-heading`, `.header-services-link`, `.header-product-trigger`, `.header-product-label`
   - Search: `.header-search`, `.header-search-content`, `.autocomplete-root`, `.autocomplete-results`, `.header-search-option`, `.header-search-option-content`, `.header-search-error`
   - Account: `.header-account-panel`, `.header-account-name`, `.header-account-details`, `.header-account-fullname`, `.header-account-email`, `.header-account-link`, `.header-account-divider`, `.header-avatar`, `.header-avatar-trigger`
 - Every class listed here must be used in the code. Remove a class that is no longer used from both `header.scss` and this list; do not keep dead styles.
-- Use Bootstrap utilities (`gap-2`, `ms-auto`, `d-flex`, `text-truncate` and similar) for simple layout in markup; put everything else in `header.scss`.
+- Use Bootstrap utilities (`gap-2`, `ms-auto`, `d-flex`, `text-truncate` and similar) for simple layout in markup; put everything else in `header.scss`. The general rule and what counts as a justified custom class are in `style.md`, under Bootstrap first.
 
 ### Dismissing panels
 Every panel and dropdown in the Header closes on a click anywhere outside it **and** on `Escape` - the services menu, the search panel and the account menu, with no exceptions. A panel that can only be closed by clicking its own toggle again is a bug, not a style choice.
@@ -130,19 +130,39 @@ useEffect(() => {
 ## 3. HeaderMainMenu
 
 - A single component (`HeaderMainMenu.js`) that loads the live menu from the API and falls back to a static version when loading fails or the data is invalid. Props: `isOpen`, `onClose`. Returns `null` when closed. The panel root is `.header-services` with `data-header-panel` and the shared project-neutral ID `headerServicesPanel`.
-- Header menu and Footer menu are different menus with independent data. Never derive one from the other or share link constants; share only the JSON validation helper (`parseNavigationJson` in `lib/Navigation.js`).
+- Header and Footer load independent menus. Keep link constants local to each menu and share section and link validation through `lib/Navigation.js`. Header uses `parseHeaderNavigationJson` to validate product shortcuts alongside the sections.
 - Load via API v2 `/navigations/17116501/` (the same ID for all frontend projects, `Api.getNavigation`) and read the `json` attribute (`data.attributes.json`). Never render the legacy HTML `description` attribute.
-- JSON contract: `{ "sections": [{ "id", "title", "links": [{ "id", "label", "href" }] }] }`. Require non-empty sections and links, unique section ids and unique link ids within each section, and host-relative `href` values (start with `/`, not `//`, no backslash).
+- JSON contract: `{ "sections": [{ "id", "title", "links": [{ "id", "label", "href" }] }], "products": [{ "id", "label", "href", "icon" }] }`. Require non-empty sections and links, unique section IDs, unique link IDs within each section, and unique product IDs within `products`. All `href` values must be host-relative (start with `/` and exclude `//` at the start, backslashes, tabs and line breaks). Product icons use HTTPS URLs without credentials.
 - Show the static fallback immediately while the request is pending; keep it in sync with the current CMS menu. If loading fails or the JSON is invalid, keep the fallback and show a short notice (`role='alert'`). Ignore the response if the component unmounted.
 - Render links as plain `<a className='header-services-link' href>` with the host-relative `href` from the data (for example `/en/neuronet/`), see "Links". Clicking a link calls `onClose`.
 - Layout: sections in columns `col-6 col-lg-2` (two columns on mobile/tablet, six columns on large screens); the panel scrolls (`max-height: calc(100vh - var(--header-height)); overflow-y: auto`).
 - Section order: Products (first), Services, Media, Company, Resources, Legal.
 - Available to guests and authenticated users alike.
 
+### Product shortcuts
+
+- Render the top-level `products` array in API order as a vertical column at the right edge of the dropdown, starting at the top. Keep the section grid beside it at every viewport width. Align the center of every shortcut with the center of the account avatar above the panel. Keep section scrolling inside the grid so its scrollbar does not shift the shortcuts. The text links in the Products section and the shortcut links have independent destinations.
+- Use the built-in list while loading, when the request fails or the live menu is invalid, or when the API omits `products`. An explicit empty array hides the shortcut column. If a product image fails to load, keep the link available with a fallback icon. Use a briefcase for Business and a cube for other products.
+- Render each shortcut as a plain host-relative link with a 40 × 40 px hit area and a centered 32 × 32 px product image. Give the link the product label as its accessible name and call `onClose` on activation. Treat the icon and animated label as decorative.
+- On hover or keyboard focus, use the same circular background as the expanded account avatar. Keep the highlight within the 40 × 40 px link and retain the native keyboard focus outline.
+- Keep the product name visually hidden at rest. On hover or keyboard focus, slide it out from behind the icon to the left. Show plain text on a transparent background with an 8 px gap to the link (Bootstrap `pe-2`). Place the label outside the link and let pointer events pass through it. Slide it back when both hover and keyboard focus end. Respect `prefers-reduced-motion` by showing and hiding the label immediately.
+- At the standard Header verification widths, check that the shortcuts align with the account avatar, the label animates in both directions without shifting the grid or causing horizontal overflow, and clicking a shortcut closes the panel.
+
+The built-in shortcuts use icons from `https://www.livarava.com/static/livarava/img/neurons/` in this order:
+
+| Product | Destination | Icon |
+|---|---|---|
+| Neuronet | `/dashboard/` | `neuron.png` |
+| Community | `/community/` | `user.png` |
+| Business | `/business/` | `business.png` |
+| Sites | `/sites/` | `site.png` |
+| Mail | `/mail/` | `email.png` |
+
 ## 4. HeaderUserMenu
 
 ### Behaviour
 - The account dropdown: an avatar trigger (`.header-avatar-trigger`, `aria-controls='headerAccountMenu'`, `aria-expanded`, `aria-label='Account menu for <name>'`) and a panel (`.header-menu-panel.header-account-panel`). Shown only to authenticated users; guests retain the project's sign-in and other existing actions in `Header.js`.
+- Center the 32 × 32 px account avatar within a 40 × 40 px trigger. Keep the circular expanded-state background within the avatar trigger and retain the native keyboard focus outline.
 - There is one dropdown for every screen width; never add a second mobile account list.
 - Props: `user`, `groups`, `onOpen`. Links are defined in `Header.js` and passed as `groups`; the `AccountLink` helper is internal to `HeaderUserMenu.js` and not exported.
 - The menu is structured in three groups separated by dividers (`.header-account-divider`):
@@ -166,7 +186,7 @@ Defined in `Header.js` as link objects `{ label, href, icon, hostPath }`. Paths 
 - Base part paths are identical in every project. Project-part links that point to another project or to the host root also need `hostPath: true`; only links inside the current sub-project may use `Link`.
 
 ### Name block
-- `.header-account-name` is a media object: reuse the shared `Avatar` component at 40px on the left, full name on the right with the email below in smaller text (`.header-account-fullname`, `.header-account-email`). The shared Avatar's initials fallback is preferred to a second avatar implementation.
+- `.header-account-name` is a media object: reuse the shared `Avatar` component at 32 × 32 px on the left, full name on the right with the email below in smaller text (`.header-account-fullname`, `.header-account-email`). The shared Avatar's initials fallback is preferred to a second avatar implementation.
 - Both lines are truncated with an ellipsis and carry a `title`. Do not show the email twice when it already is the name.
 - Fallback name order: `fullname`, `firstname`, `email`, `Account`.
 
