@@ -302,7 +302,7 @@ a Core layer under 1500 tokens and a Timeline of calendar summaries.
 ## Request resource context
 
 A user message may carry the resources the user is working with, as JSON:API
-resource identifiers. The contract is `docs/api/chat.md`, and the
+resource identifiers. The contract is `docs/api/v02/chat.md`, and the
 backend side of it is the `Context` class in `livarava/ai/chat/context.py`,
 which a route builds with `Context.build(value, user, workflow)` and hands to
 `Chat.get_response`. The rules that bind a client:
