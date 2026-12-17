@@ -38,10 +38,8 @@ remote user settings and project workspace settings from
 `/home/smart/.codex/AGENTS.md` symlink targets
 `technology/AGENTS.md`.
 
-## Technology instruction set version
+## Instruction set version
 
-The Technology instruction set version is stored in
-[`technology/VERSION`](./technology/VERSION). Release history is recorded in
-[`technology/CHANGELOG.md`](./technology/CHANGELOG.md). Follow
-[`technology/versioning.md`](./technology/versioning.md) when preparing
-releases.
+A single version applies to all instruction levels. It is stored in
+[`VERSION`](./VERSION), with release history in [`CHANGELOG.md`](./CHANGELOG.md).
+Follow [`versioning.md`](./versioning.md) when preparing releases.

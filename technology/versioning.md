@@ -9,8 +9,8 @@ of projects that consume its instructions.
 
 ## Version source
 
-- Keep the version of the Technology instruction set in
-  `technology/VERSION`.
+- Keep the version of the complete instruction set, across all levels, in the
+  root `VERSION` file.
 - Store only a `MAJOR.MINOR.PATCH` value followed by a newline, without a `v` prefix.
 - Start at `1.0.0`. Do not version individual instruction files independently.
 
@@ -25,7 +25,7 @@ of projects that consume its instructions.
 
 ## Release records
 
-- Update `technology/VERSION` and `technology/CHANGELOG.md` together in the
+- Update root `VERSION` and `CHANGELOG.md` together in the
   release commit.
 - Record each release under its version and release date (`YYYY-MM-DD`), newest first.
 - Describe meaningful changes and any required migration steps in concise bullets.

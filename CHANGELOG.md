@@ -1,7 +1,7 @@
 # Changelog
 
 Release history of the shared instruction set, newest first. The version is
-in `VERSION`; see `versioning.md`.
+in the root `VERSION`; see `versioning.md`.
 
 ## Unreleased
 

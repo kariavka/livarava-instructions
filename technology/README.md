@@ -11,7 +11,7 @@ instruction levels and the separate Strategy area. Project agents should use
 this directory by default for shared development guidance and link to a
 specific instruction under `technology/` when needed.
 
-Reports are governed by [`reports.md`](./reports.md). The Technology
-instruction set release version is stored in [`VERSION`](./VERSION), with
-history in [`CHANGELOG.md`](./CHANGELOG.md); release policy is in
-[`versioning.md`](./versioning.md).
+Reports are governed by [`reports.md`](./reports.md). The shared instruction
+set version and release history are maintained at the repository root in
+[`VERSION`](../VERSION) and [`CHANGELOG.md`](../CHANGELOG.md), following
+[`versioning.md`](../versioning.md).
