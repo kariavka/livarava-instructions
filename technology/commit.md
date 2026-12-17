@@ -26,7 +26,8 @@ every project in the repository set.
 - Always use this standard when writing or generating commit messages, including
   the Generate Commit Message action in VS Code Source Control.
 - Configure `github.copilot.chat.commitMessageGeneration.instructions` with
-  `{ "file": "/home/smart/livarava-instructions/commit.md" }` in the array.
+  `{ "file": "/home/smart/livarava-instructions/technology/commit.md" }` in
+  the array.
   Keep this entry in the shared remote user settings at
   `/home/smart/.vscode-server/data/User/settings.json` and in each LivaRava
   project's `.vscode/settings.json`. Preserve other instruction entries.

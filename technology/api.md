@@ -11,9 +11,11 @@ server side.
 
 The backend JSON:API contract served by the `livarava` monolith under
 `/api/v2/` lives elsewhere: resource type, attribute and error-code casing is
-in `conventions.md` (section 4), and the per-surface contracts
-are checked into `docs/api/` of the `livarava` repository, indexed by
-`docs/api/README.md`: `paging.md`, `bridge.md`, `calendar.md`, `chat.md`.
+in `conventions.md` (section 4), authorization (Security Actions) in
+`conventions.md` (section 6), and the per-surface contracts
+are checked into `docs/api/v02/` of the `livarava` repository, indexed by
+`docs/api/v02/readme.md`: `paging.md`, `bridge.md`, `calendar.md`, `chat.md`,
+`sparks.md`.
 Read the one that covers the surface before changing a client against it.
 
 Pagination is one contract for every listing, whichever store serves it, and

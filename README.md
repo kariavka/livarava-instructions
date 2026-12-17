@@ -1,35 +1,45 @@
-# LivaRava shared assistant instructions
+# LivaRava shared instructions
 
-Canonical location: `/home/smart/livarava-instructions/`.
+Canonical repository: `/home/smart/livarava-instructions/`.
 
-- Topic rules are stored in `*.md`; preserve their front matter.
-- VS Code loads this directory through `chat.instructionsFilesLocations` in
-  `/home/smart/.vscode-server/data/User/settings.json`.
-- VS Code Source Control commit-message generation explicitly loads
-  `commit.md` through
-  `github.copilot.chat.commitMessageGeneration.instructions` in the shared
-  remote user settings and project workspace settings.
-- `/home/smart/.vscode-server/data/User/prompts` is a compatibility symlink here.
-- `/home/smart/.codex/AGENTS.md` links to this directory's `AGENTS.md`.
-- Project references should point directly to `/home/smart/livarava-instructions/`.
+## Instruction levels
 
-Edit these canonical files rather than making independent copies in editor
-configuration directories. Keep topic guidance in its matching instruction file.
+- [`technology/`](./technology/README.md) contains instructions for software
+  development. Every instruction in this directory belongs to the **Technology**
+  level and governs implementation, engineering practices, and technical
+  documentation.
+- [`strategy/`](./strategy/) is the home for **Strategy**-level instructions:
+  organizational direction, priorities, goals, and strategic decision-making.
+  Add Strategy documents here; they do not define software development rules.
 
-`/home/smart/instructions` is a compatibility symlink to this repository root.
+Keep instructions in the directory for their level and update references when
+moving canonical files. Preserve each instruction's front matter.
 
-## Versioning
+## Default for project agents
 
-The current instruction set version is stored in [VERSION](./VERSION).
-Release history is recorded in [CHANGELOG.md](./CHANGELOG.md).
-Follow [versioning.md](./versioning.md) when preparing
-releases. Release commits are tagged as `v<version>` (starting with `v1.0.0`).
+When a project agent needs shared development guidance, start in
+[`technology/`](./technology/README.md) and follow its relevant instruction
+files. Use [`strategy/`](./strategy/) only when the task explicitly concerns
+Strategy-level direction or decisions. Direct links to a specific development
+instruction must include the `technology/` path.
 
-## Git shortcuts
+## Editor integration
 
-- `make refresh` pulls updates for `develop`, then `master`.
-- `make release` pushes `develop`, then `master`.
+VS Code loads the repository through `chat.instructionsFilesLocations` in
+`/home/smart/.vscode-server/data/User/settings.json`. The Source Control
+commit-message generation prompt should load `technology/commit.md` through
+`github.copilot.chat.commitMessageGeneration.instructions`. Update the shared
+remote user settings and project workspace settings from
+`/home/smart/instructions/commit.md` to
+`/home/smart/instructions/technology/commit.md`.
 
-Both commands finish on `master` and require the corresponding branches and
-upstreams to be configured. `make release` does not create or push release tags;
-create the annotated version tag after the release commit and push it separately.
+`/home/smart/instructions` is a compatibility symlink to this repository root;
+`/home/smart/.vscode-server/data/User/prompts` points to that symlink. The
+`/home/smart/.codex/AGENTS.md` symlink targets
+`technology/AGENTS.md`.
+
+## Instruction set version
+
+A single version applies to all instruction levels. It is stored in
+[`VERSION`](./VERSION), with release history in [`CHANGELOG.md`](./CHANGELOG.md).
+Follow [`versioning.md`](./versioning.md) when preparing releases.

@@ -1,5 +1,5 @@
 ---
-description: "Use when creating, reviewing, or refactoring LivaRava data models, fields, or the JSON:API serialization of them. Defines universal snake_case naming, the snake_case attribute rule for API v2 resources, plus profiles for Neo4j Abstract/Neuron and relational PostgreSQL/MySQL models."
+description: "Use when creating, reviewing, or refactoring LivaRava data models, fields, or the JSON:API serialization of them. Defines universal snake_case naming, the snake_case attribute rule for API v2 resources, plus profiles for Neo4j Abstract/Neuron and relational PostgreSQL/MySQL models. Also holds the Security Architecture Canon: where authorization lives and when a Security Action may be added."
 applyTo: "**/livarava/**/*.py"
 ---
 # LivaRava Data Model Field Naming Conventions
@@ -17,7 +17,8 @@ Applies to new and changed model fields in:
 
 - Neo4j models inheriting `Abstract` or `Neuron`;
 - relational models and schema fields backed by PostgreSQL or MySQL;
-- model fields exposed through APIs or serialization.
+- model fields exposed through APIs or serialization;
+- authorization of those models and their API resources (section 6).
 
 These rules govern field names, not every identifier in the codebase. Do not
 apply relationship-map rules to models that do not define relationship maps.
@@ -143,9 +144,25 @@ Bridge resources and the Calendar resources.
 Two different casings meet in one document, and they are not
 interchangeable:
 
-- **Resource `type` names are kebab-case and plural**: `calendars`,
+- **Resource `type` names are plural.** The canonical `JSON_TYPE` of a
+  compound-name model keeps the established LivaRava form: concatenated
+  lowercase, matching `ABSTRACT` and the module name (`sparkevents`,
+  `propertyusers`, `entityservices`, `leadnotifications`, `leadanalyses`).
+  Canonical endpoint: `/api/v2/sparkevents/`. A kebab-case **alias endpoint**
+  (`/api/v2/spark-events/`, `/property-users/`, `/lead-analyses/`) may be
+  registered for convenience; it must reach the same controllers,
+  authorization, validation and business logic, and must return the same
+  canonical `JSON_TYPE`. Never introduce a second `JSON_TYPE` or a second
+  resource identity for one resource; relationship linkage, `included`,
+  request payloads and client caches use the canonical type only. Register
+  aliases centrally and explicitly; do not duplicate controllers, serializers,
+  security policies or caches.
+  Resources already published with kebab-case types (`calendars`,
   `calendar-events`, `calendar-sync-connections`,
-  `google-calendar-connections`, `mail-messages`.
+  `google-calendar-connections`, `mail-messages`, `chat-messages`,
+  `integration-*`) keep them; renaming a published type needs a separate
+  compatibility assessment and explicit approval. This supersedes the earlier
+  rule that all types are kebab-case (decision of 2026-12-16).
 - **Attribute member names and relationship names are `snake_case`**, and
   match the model field and its `to_dict()` key 1:1: `start_at`,
   `is_default`, `all_day`, `recurrence_rule`, `connection_id`,
@@ -197,7 +214,61 @@ Examples of legacy names not to introduce in new fields:
 - `startdate` -> `start_date`
 - `enddate` -> `end_date`
 
-## 6) Checklist
+## 6) Authorization: Security Architecture Canon
+
+Approved by the CTO on 2026-12-17. This is the default for every LivaRava
+backend resource; the code in `livarava/security.py` and
+`livarava/anonymous.py` describes the platform as it is, and where it
+disagrees with these principles the principles win for new work.
+
+1. **Standard CRUD Security Actions are the default.** A resource is
+   authorized through its list/item actions: `<abstract>-list-get`,
+   `-list-post`, `-item-get`, `-item-patch`, `-item-delete`. The generic
+   controller derives them from `model.ABSTRACT`; a new resource declares
+   those five and nothing else.
+2. **Authorization is centralized.** Every permission decision is made in
+   `Security.can` for signed-in principals and `Anonymous.can` for anonymous
+   ones, one branch per action. The two must stay aligned for any public
+   resource.
+3. **A rule may depend on the principal, the resource, its current state and
+   the request data.** When a rule needs data that is known only after the
+   request is parsed, the controller asks the *same* action again with
+   `data` and the branch tests `data` (as `SPARK_LIST_POST` does). A status
+   transition, a field a caller may not write, and "first publication only"
+   are conditions inside the existing action, not new actions.
+4. **No Security Action per attribute or status value.** Do not add
+   `*-publish`, `*-approve`, `*-manage`, `*-moderate` or similar for a
+   field value or a state. Several actions on one endpoint hide the real
+   rule in two places.
+5. **Controllers do not duplicate centralized rules.** A controller calls
+   `can()` and acts on the answer. It may validate input and refuse an
+   impossible request, but it does not re-implement who may do what, and it
+   does not compare roles, ownership or entitlement itself.
+6. **Business logic, lifecycle transitions and domain invariants belong to
+   the model.** The model owns the transition table, its guards and its
+   refusals (for example the Spark status transitions). Security answers
+   *who may ask*; the model answers *whether it is valid*.
+7. **A specialized Security Action requires explicit architectural
+   justification and CTO approval.** The justification states the distinct
+   operation (route or payload), why a condition inside the CRUD action
+   cannot express the rule, and who approved it. Existing specialized actions
+   are exceptions and are not precedent: `TASK_ITEM_APPROVE` and
+   `ORDER_ITEM_MODERATE` date from the 2017-2018 function-route design, and
+   the latter has had no caller since 2020. `COMMUNITY_SET_ROLE` and
+   `COMMUNITY_REMOVE_ROLE` are preserved by the same approval as
+   operations on their own endpoint; `COMMUNITY_SET_EXPERT` and
+   `COMMUNITY_REMOVE_EXPERT` are retained as an explicit MVP exception, not a
+   precedent.
+
+Consequences when changing authorization:
+
+- Removing or folding an action must keep every existing restriction; compare
+  the old and new rule for the same principals, states and payloads, and keep
+  the refusal tests.
+- A new action name without an approval reference in the change is a review
+  finding.
+
+## 7) Checklist
 
 - [ ] New model fields use `snake_case` and a single canonical name.
 - [ ] Timestamps and dates use `_at` and `_date`; booleans use `is_`, `has_`,
@@ -208,7 +279,13 @@ Examples of legacy names not to introduce in new fields:
       are not treated as violations.
 - [ ] Existing schema, framework, and API contracts are preserved or changed
       through a documented compatibility plan.
-- [ ] Serialized attributes and relationship names are `snake_case` while
-      resource `type` names are kebab-case; no member is serialized under two
+- [ ] Serialized attributes and relationship names are `snake_case`; resource
+      `type` names are plural and canonical (one `JSON_TYPE` per resource,
+      kebab-case alias endpoints only); no member is serialized under two
       spellings.
 - [ ] Deprecated names are adapters, not canonical write targets.
+- [ ] Authorization uses the resource's standard CRUD actions; no action per
+      attribute or status; any specialized action cites an architectural
+      justification and the CTO approval (section 6).
+- [ ] Controllers call `can()` and do not repeat its rules; lifecycle and
+      invariants are in the model.
