@@ -8,7 +8,8 @@ Canonical repository: `/home/smart/livarava-instructions/`.
   development. Every instruction in this directory belongs to the **Technology**
   level and governs implementation, engineering practices, and technical
   documentation.
-- [`strategy/`](./strategy/) is the home for **Strategy**-level instructions:
+- [`strategy/`](./strategy/README.md) is the home for
+  **Strategy**-level instructions:
   organizational direction, priorities, goals, and strategic decision-making.
   Add Strategy documents here; they do not define software development rules.
 

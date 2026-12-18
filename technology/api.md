@@ -26,6 +26,18 @@ links. Do not invent a fourth form in a client, and do not assume an
 endpoint ignores a parameter it does not know: the PostgreSQL listings
 answer `400 unknown-query-parameter`.
 
+Read-only attributes are handled by the store, and a client may rely on it.
+A resource served from Neo4j (the `Abstract` and `Neuron` models) declares
+`readonly=True` in its attribute map; the server's request parser leaves such an
+attribute out of the parsed data, so a request that carries it - with the stored
+value, a different one or `null` - is **accepted and the attribute is ignored**
+(the rest of the document is applied). A client may therefore send back the
+whole document it read. A resource served from PostgreSQL (the integrations and
+the calendar) **refuses** a read-only attribute with a validation error, so a
+client of those resources sends only the attributes it means to write. Do not
+add a client-side or per-attribute check for either behaviour; the contract of
+each surface in `docs/api/v02/` names the read-only members it has.
+
 When a client here disagrees with the server contract, the server contract
 wins and the client is corrected.
 

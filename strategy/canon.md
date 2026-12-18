@@ -15,7 +15,7 @@ Founder energy is strategic.
 
 2. AUTHORITY AND CONTINUITY
 
-Read STRATEGY-CANON.md before working on Strategy.
+Read `strategy/canon.md` before working on Strategy.
 
 Priority:
 Current explicit user instruction → latest user-approved component correction → this CANON → older templates.
@@ -168,10 +168,14 @@ Do not display an initial zero-filled Daily OKR grid.
 Show:
 Sections 1–5.
 Compact Control plan.
+One Action.
 Expected impact.
 Current energy self-report, or —.
 
 Control first, then One Action.
+This is the morning view, not the full report. Do not append numbered sections
+6–11 unless the user also asks for the full dashboard. Keep the compact Control
+plan, One Action, Expected impact and resource check directly after section 5.
 
 During the day:
 Record confirmed execution.
@@ -239,6 +243,9 @@ Progress = Fact / Plan × 100.
 If Plan is zero or missing, Progress = —.
 Keep percentages above 100%.
 Cap only graphical fill.
+Calculate from full-precision values and round only for display. Unless a
+specific component has an approved display precision, show at most one decimal
+place and omit a trailing `.0`.
 
 Remaining = max(0, Plan − Fact), when both inputs are known.
 
@@ -368,6 +375,8 @@ The report is a static inline visual dashboard.
 Cards, progress bars, rings and charts must be rendered.
 
 A Markdown table, text list or HTML code block is not a substitute for rendered visual cards.
+The in-chat text fallback in this section is the only exception when inline
+HTML/SVG rendering is unavailable; it must follow the requested report mode.
 
 Do not add buttons, tabs, selectors, filters, forms, inputs or hover-only information unless explicitly requested.
 A supported HTML/SVG renderer may be used for static visuals.
@@ -419,11 +428,24 @@ Do not claim it is the original approved HTML or pixel-exact reference.
 Missing data does not justify removing the layout.
 
 A missing reference affects only the relevant component.
-Do not turn a local source gap into a text-only replacement of the entire dashboard.
+Do not turn a local data or reference gap into a text-only replacement of the
+entire dashboard. Use the complete text fallback only when inline visual
+rendering is unavailable in the chat.
 
 If the renderer is unavailable, state that inline visual rendering is blocked.
-Text values may be supplied as an explicitly incomplete fallback.
-A fallback does not become the new standard.
+Return the report in the chat window. Do not create a separate report file
+unless the user explicitly asks for one, and never return raw HTML or an HTML
+code block as the report.
+
+When inline HTML/SVG rendering is unavailable in chat, provide a complete
+in-chat text fallback for the requested report mode, using its required
+sections and all available verified data. Label it as a text rendering
+fallback because the visual template could not be rendered. In the morning
+mode, keep the required first title line and put the fallback note below the
+title/date lines. Keep the 4×2 OKR metrics readable as individual metric
+entries; do not use a Markdown table as
+a replacement for the cards. A fallback does not become the new visual
+standard.
 
 12. FIXED REPORT STRUCTURE
 
@@ -580,7 +602,7 @@ Month.
 Week.
 Day.
 
-One Action appears outside this table.
+One Action is stated in Daily Execution, outside this table.
 Do not add a seventh row.
 
 Typography:
@@ -601,7 +623,8 @@ Do not duplicate them in another section.
 Title:
 Weekly OKR · Wnn
 
-Use exactly the same 4×2 card component as Monthly OKR.
+Use exactly the same 4×2 card component as Monthly OKR, with all eight
+canonical metrics even when some values are unknown.
 Change data and period labels only.
 
 Weekly facts must refer to the current ISO week.
@@ -757,6 +780,15 @@ Transform exact values before rounding.
 Missing observations create gaps.
 Do not replace missing values with zero or invented interpolation.
 
+For `dashboard.html`'s 640 × 225 chart, use the plot area x=45–610 and
+y=20–180. Map score `s` to y=`180 − 1.6 × s`; map chronological dates with at
+least one verified series evenly across the plot width. Use the same x
+coordinate for every series on a date. A missing observation starts a new SVG
+subpath (`M`) after the gap; do not connect across it. Put each verified date
+label at its corresponding x.
+The ring starts at 12 o'clock and fills clockwise by `raw score × 3.6°`;
+unknown scores use the gray unknown state and never draw a zero score.
+
 Invert values only in the history chart.
 Keep raw cards, source data, tables and methodology unchanged.
 
@@ -797,6 +829,12 @@ Material gaps.
 Do not infer today’s condition exclusively from yesterday.
 High DEI never offsets exhaustion.
 A report request alone does not close the day.
+If current self-reported energy, fatigue or focus is required to choose a mode
+and is unavailable, show `PENDING · потрібна самооцінка ресурсу`, explain the
+missing evidence briefly, and ask for the missing ratings in the chat. Do not
+guess STOP, FOCUS or RECOVER from yesterday’s assessment or the task list.
+When a rating is needed, ask briefly for energy, fatigue and focus on the
+established 0–10 self-report scale. Do not invent or infer a score.
 
 24. VALIDATION BEFORE DISPLAY
 
@@ -845,14 +883,104 @@ Do not claim visual verification if the rendered output was not inspected.
 
 Keep this CANON available in project files.
 
-Keep the approved visual implementation separately, preferably as:
-STRATEGY-DASHBOARD.html
+Keep the reusable AI dashboard template separately as:
+`strategy/dashboard.html`
 
-That filename does not prove that the file exists or has been approved.
+The file is the current reusable AI template. Its existence does not prove
+that every component has been visually approved; use the reference and
+approval limits stated in this CANON.
+
+The template's HTML comments mark repeatable patterns and report-mode rules.
+They are instructions for the AI, not visible report content. Expand those
+patterns, remove the comments and resolve all `{{...}}` fields before
+rendering. Do not copy yesterday's example values into an empty slot.
 
 Separate data from layout and styles.
 Routine updates may change data only.
 Do not change CSS, component structure, typography, emoji, metric order or section order.
+
+AI template workflow:
+
+1. Read this CANON and the current user-provided Context Transfer or other
+   approved Strategy sources. Read `strategy/dashboard.html` before preparing
+   the report. Never assume that a file in Library, another chat or a prior
+   response is available; verify access before claiming to have read it.
+2. The required destination is the current chat window. Render the report in
+   the chat; do not save or attach an HTML file unless the user explicitly
+   requests a file. If the chat cannot render the template's HTML/SVG, use the
+   in-chat text fallback specified in section 11. Never display raw template
+   source or unresolved `{{PLACEHOLDER}}` tokens.
+3. Treat `{{PLACEHOLDER}}` fields in `dashboard.html` as data slots, not facts.
+   Replace every slot with a verified value, a clearly labelled preliminary or
+   expected value where appropriate, or `—` when unknown. Escape data for its
+   HTML context; validate numeric CSS values and use only canon-approved color
+   values. For an unknown numeric style slot, use a safe zero-width/gray style
+   while keeping the displayed data value `—`; never use `—` as CSS. Remove
+   template comments and unused slots from the final rendered report.
+4. Expand repeatable card and row patterns into ordinary rendered elements:
+   exactly eight Monthly OKR cards, eight Weekly OKR cards, six Strategic
+   Focus rows, and the available task and commitment rows. Keep canonical
+   metric order, section order and labels. Do not leave a single repeat-pattern
+   example standing in for the required set. Before the first confirmed daily
+   result, apply section 19 and show the short missing-data note instead of
+   rendering Daily OKR cards.
+5. Follow the requested report mode. Morning view: render sections 1–5, then
+   the compact Control plan, One Action, Expected impact and current energy
+   self-report;
+   do not append sections 6–11 unless the user asks for a full dashboard.
+   Full or evening report: render all 11 sections in order. In either mode,
+   keep required content visible when data is missing by showing `—` and a
+   brief source/status note; do not invent facts. Daily OKR follows its
+   special rule in section 19.
+6. Preserve each fact's period and as-of time. A monthly fact may retain its
+   latest verified date; it does not become a current-day fact. Never carry
+   yesterday's daily counters into today. Distinguish confirmed, preliminary,
+   reconstructed, expected, proposed and unknown values in nearby labels or
+   caveats.
+7. Calculate displayed percentages from the visible facts and plans using the
+   canon formulas. Calculate exact values before rounding; keep actual
+   percentages uncapped and cap only bar fill. If a source aggregate conflicts
+   with a recomputation from displayed inputs, show the canonical recomputed
+   value and briefly report the source value and unresolved discrepancy. Do
+   not present conflicting values as interchangeable.
+8. For a lower-bound fact such as `≥€1,250`, preserve the `≥` sign and use the
+   lower bound for any visual position, explicitly describing the marker as a
+   minimum. Unknown is never zero: use `—`, a gray unknown state and no filled
+   progress. A confirmed zero may use the approved zero treatment.
+9. Keep North Star marker position normalized within the first segment only:
+   `clamp(Revenue / 5000, 0, 1) × 100%` of that segment. Do not substitute a
+   whole-scale position or treat revenue as proof of MRR stage.
+10. Render Performance rings and history from verified raw observations. Keep
+    raw card values and deltas separate from the inverted chart series; show
+    gaps for missing observations and never interpolate.
+11. Before responding, check that no placeholder, sample fact, personal data
+    from an unrelated example, or unsupported status remains. Confirm the
+    sections required for the selected mode, periods, caveats, accessible
+    labels and visual details against sections 12–24. State rendering
+    limitations only when they actually apply.
+
+Chat output:
+
+- The report itself must appear in the chat response, not as a file, attachment
+  or raw HTML code block. A filename mentioned in a Context Transfer is not a
+  request to create or deliver a file.
+- Do not claim to have opened a dashboard, Library item or source file unless
+  it was actually accessible and read in the current work context. If access
+  is unavailable, use this CANON and the attached/currently available sources,
+  then disclose the specific gap in the report.
+- Morning reports intentionally use sections 1–5 plus the compact Control
+  plan, One Action, Expected impact and resource check. Full and evening reports
+  use all 11 sections. Show planned tasks as Planned, and do not describe the planned
+  task count as confirmed execution.
+- In a morning view, the compact Control plan contains only the current day's
+  planned control tasks. Do not include the Daily Review / OKR closing task or
+  a completed-task count in that compact plan.
+- Keep as-of dates beside carried-forward monthly and financial facts. Current
+  day counters start unknown and remain `—` until confirmed for that day.
+- When a reported aggregate differs from the calculation prescribed here,
+  display the canon calculation as the main value and identify the source
+  aggregate and discrepancy in a caveat. Do not place both values in the same
+  metric slot or imply both are canonical.
 
 For every approved design change, record:
 Date.
@@ -897,7 +1025,9 @@ Creating or saving this file does not automatically connect it to project instru
 
 27. SHORT PROJECT INSTRUCTION
 
-Before working on Strategy, read STRATEGY-CANON.md.
+Before working on Strategy, read `strategy/canon.md`.
+Use `strategy/dashboard.html` as the reusable AI template.
+Deliver reports directly in chat; create a file only when explicitly requested.
 For reports, reuse the latest available approved visual template and change data only.
 Apply the latest approved component corrections.
 Preserve the fixed 11-section structure.
