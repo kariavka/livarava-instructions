@@ -1,128 +1,179 @@
-<div id="strategy16full">
+<!--
+AI TEMPLATE INSTRUCTIONS
+- Read strategy/canon.md before preparing this dashboard.
+- Replace every {{PLACEHOLDER}} with verified, appropriately sourced data or — when unknown.
+- Repeat card and row patterns only as directed in canon; render final entries as ordinary HTML and remove the pattern comments.
+- Follow the report mode in canon: morning view shows sections 1–5 plus compact Control, One Action, Expected impact, and resource check; full/evening view shows all 11 sections.
+- Return the report in the chat. Never create a file or show raw HTML unless the user explicitly asks for a file or source code.
+- Keep section order, labels, CSS, layout, emoji, scales, and chart rules unchanged.
+- Never invent facts or turn missing data into zero. Distinguish confirmed, expected, proposed, and unknown values.
+- Keep the dashboard root transparent; preserve dark readable text on white cards and gray labels.
+- Remove unused comments and placeholders from the final rendered report. Do not output this instruction block.
+-->
+<div id="strategy-dashboard">
 <style>
-#strategy16full{color:inherit;background:transparent;padding:0}#strategy16full *{box-sizing:border-box}#strategy16full .gray{color:#697078;}#strategy16full .card{background:white;color:#24272b;border:1px solid #e3e5e8;border-radius:12px;padding:18px}#strategy16full .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#strategy16full .two{grid-template-columns:repeat(2,minmax(0,1fr))}#strategy16full .metric{color:#24272b;min-height:160px;text-align:center;padding:8px 6px;border:1px solid #e3e5e8;border-radius:12px;background:white}#strategy16full .icon{}#strategy16full .value{}#strategy16full .plan{color:#697078;margin:4px 0 7px}#strategy16full .track{height:8px;background:#eceef0;border-radius:5px;overflow:hidden}#strategy16full .fill{height:8px;border-radius:5px}#strategy16full .pct{margin-top:6px}#strategy16full .three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:30px}#strategy16full strong{}#strategy16full .three strong{display:block;}#strategy16full table{width:100%;border-collapse:collapse;}#strategy16full th{color:#697078;text-align:left}#strategy16full td,#strategy16full th{padding:12px 7px;border-bottom:1px solid #eceef0;vertical-align:top}#strategy16full .goal{white-space:nowrap}#strategy16full .score{margin-bottom:6px;}#strategy16full #focus td:first-child{}#strategy16full #focus td:nth-child(4),#strategy16full #focus td:nth-child(5){min-width:100px}#strategy16full .scale{position:relative;margin:5.5em 0 0;height:76px}#strategy16full .rail{position:absolute;top:10px;width:100%;height:8px;background:#e6e8eb;border-radius:4px}#strategy16full .line{position:absolute;top:10px;width:8.333%;height:8px;background:#259b52}#strategy16full .dot{position:absolute;top:6px;width:16px;height:16px;background:#c9cdd2;border-radius:50%;transform:translateX(-50%)}#strategy16full .marker{position:absolute;top:3px;left:8.333%;width:22px;height:22px;border-radius:50%;background:#259b52;transform:translateX(-50%)}#strategy16full .amount{position:absolute;bottom:calc(100% - 2px);left:8.333%;margin:0;color:#218c49;white-space:nowrap}#strategy16full .label{position:absolute;top:32px;white-space:nowrap;transform:translateX(-50%)}#strategy16full .scroll{overflow-x:auto}@media(max-width:640px){#strategy16full{padding:0}#strategy16full .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#strategy16full .scroll table{min-width:590px}#strategy16full .three strong{}}@media(max-width:360px){#strategy16full .two{grid-template-columns:1fr}#strategy16full .value{}}
-
-#strategy16full > h2 { margin-block: 1.5em 0.6em; }
-#strategy16full > h3 { margin-block: 1.2em 0.5em; }
-#strategy16full p { margin-block: 1em; }
-#strategy16full > .grid, #strategy16full > .scroll { margin-block: 1em; }
-#strategy16full .standard-table-text :is(th, td, th small, td small, td b) {
-  color: #000;
-  color: light-dark(#000, #fff);
-}
-#strategy16full :is(.card, .metric) :is(.amount, .value, .key-number) { font-size: 3rem; }
-
-#strategy16full .impact-grid h3 { margin-block: 0.25em 0.4em; }
-#strategy16full .cash-delta { color: #a82727; }
-#strategy16full .performance-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-#strategy16full .performance-card { text-align:center; }
-#strategy16full .performance-ring { display:grid; place-items:center; width:100%; max-width:170px; aspect-ratio:1; border:14px solid #e6e8eb; border-radius:50%; margin:1em auto; }
-#strategy16full .performance-ring h3 { margin:0; }
-@media(max-width:540px){#strategy16full .performance-grid{grid-template-columns:1fr}}
-
-/* Typography */
-#strategy16full{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55;letter-spacing:-.003em;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1;max-width:1100px;margin:0 auto;padding:8px}
-#strategy16full h1,#strategy16full h2,#strategy16full h3{font-family:inherit;letter-spacing:-.02em;line-height:1.2}
-#strategy16full > h1{font-size:2rem;font-weight:700;margin:0 0 4px}
-#strategy16full > h2{font-size:1.2rem;font-weight:650;padding-top:1.2em;border-top:1px solid #e3e5e8;margin-block:2em .6em}
-#strategy16full > h2:first-of-type{border-top:0}
-#strategy16full strong,#strategy16full th{font-weight:600}
-#strategy16full th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;background:#f6f7f8;border-bottom:1px solid #e3e5e8}
-#strategy16full tbody tr:hover{background:#fafbfb}
-
-/* Strategic Impact: однаковий головний шрифт у всіх картках */
-#strategy16full .impact-grid .card h3{font-size:2.4rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-block:.25em .4em;overflow-wrap:anywhere}
-#strategy16full .impact-grid .card h3.key-number{font-size:2.4rem}
-
-/* Cards */
-#strategy16full .card,#strategy16full .metric{box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 12px rgba(16,24,40,.04);border-radius:16px;transition:transform .15s ease,box-shadow .15s ease}
-#strategy16full .metric:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.10)}
-#strategy16full .grid{gap:14px}
-#strategy16full .metric{padding:14px 10px}
-#strategy16full :is(.card,.metric) :is(.amount,.value,.key-number){font-size:2.4rem;font-weight:700;letter-spacing:-.03em}
-
-/* Progress */
-#strategy16full .track{height:10px;border-radius:999px;background:#eef0f2}
-#strategy16full .fill{height:10px;border-radius:999px}
-#strategy16full .rail{height:10px;border-radius:999px}
-#strategy16full .line{background:linear-gradient(90deg,#259b52,#43c274);height:10px;border-radius:999px}
-#strategy16full .marker{box-shadow:0 0 0 5px rgba(37,155,82,.18)}
-#strategy16full .performance-ring{border-width:12px;box-shadow:inset 0 0 0 1px #e3e5e8}
-#strategy16full .gray small{font-size:.8rem}
-#strategy16full .three{margin-top:24px}
+#strategy-dashboard{color:inherit;background:transparent;font:inherit;line-height:1.55;max-width:1100px;margin:0 auto;padding:8px}
+#strategy-dashboard *{box-sizing:border-box}
+#strategy-dashboard small{font-size:14px}
+#strategy-dashboard h1,#strategy-dashboard h2,#strategy-dashboard h3{line-height:1.2;margin-block:.6em}
+#strategy-dashboard>h1{font-size:2rem;margin:0}
+#strategy-dashboard>h2{font-size:1.2rem;border-top:1px solid #e3e5e8;padding-top:1.2em;margin:2em 0 .6em}
+#strategy-dashboard>h2:first-of-type{border-top:0}
+#strategy-dashboard .gray{color:#697078}
+#strategy-dashboard .card,#strategy-dashboard .metric{background:#fff;color:#24272b;border:1px solid #e3e5e8;border-radius:12px;padding:18px}
+#strategy-dashboard .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-block:1em}
+#strategy-dashboard .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#strategy-dashboard .metric{min-height:160px;text-align:center;padding:8px 6px}
+#strategy-dashboard .metric .icon{font-size:24px}
+#strategy-dashboard .metric .value{font-size:40px;font-weight:700;margin:.15em 0}
+#strategy-dashboard .metric .name{font-size:14px}
+#strategy-dashboard .metric .target,#strategy-dashboard .metric .support{font-size:12px;color:#697078}
+#strategy-dashboard .track{height:8px;background:#eceef0;border-radius:5px;overflow:hidden}
+#strategy-dashboard .fill{height:100%;border-radius:5px;background:#aaa}
+#strategy-dashboard .confirmed-zero .fill{min-width:4px;background:#c43d3d!important}
+#strategy-dashboard .unknown .fill{width:0!important;background:#aaa!important}
+#strategy-dashboard .pct{font-size:12px;margin-top:6px}
+#strategy-dashboard .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:30px}
+#strategy-dashboard .three strong{display:block}
+#strategy-dashboard table{width:100%;border-collapse:collapse}
+#strategy-dashboard th{color:#697078;text-align:left;font-size:14px}
+#strategy-dashboard td,#strategy-dashboard th{padding:10px 7px;border-bottom:1px solid #eceef0;vertical-align:top}
+#strategy-dashboard .goal{white-space:nowrap}
+#strategy-dashboard .scroll{overflow-x:auto}
+#strategy-dashboard .scale{position:relative;margin:5.5em 0 0;height:76px}
+#strategy-dashboard .rail{position:absolute;top:10px;width:100%;height:8px;background:#e6e8eb;border-radius:4px}
+#strategy-dashboard .first-segment{position:absolute;left:0;top:0;width:33.333%;height:100%}
+#strategy-dashboard .line{position:absolute;left:0;top:10px;height:8px;background:#259b52;border-radius:4px 0 0 4px}
+#strategy-dashboard .dot{position:absolute;top:6px;width:16px;height:16px;background:#c9cdd2;border-radius:50%;transform:translateX(-50%)}
+#strategy-dashboard .marker{position:absolute;top:3px;width:22px;height:22px;border-radius:50%;background:#259b52;transform:translateX(-50%)}
+#strategy-dashboard .amount{position:absolute;bottom:calc(100% - 2px);margin:0;color:#218c49;white-space:nowrap;transform:translateX(-50%)}
+#strategy-dashboard .label{position:absolute;top:32px;white-space:nowrap;transform:translateX(-50%)}
+#strategy-dashboard .performance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#strategy-dashboard .performance-card{text-align:center}
+#strategy-dashboard .performance-ring{position:relative;display:grid;place-items:center;width:100%;max-width:170px;aspect-ratio:1;border-radius:50%;margin:1em auto;background:conic-gradient(var(--score-color) 0deg var(--score-angle),#e6e8eb var(--score-angle) 360deg)}
+#strategy-dashboard .performance-ring::before{content:"";position:absolute;inset:14px;background:#fff;border-radius:50%}
+#strategy-dashboard .performance-ring h3{position:relative;z-index:1;font-size:56px;margin:0}
+#strategy-dashboard .performance-ring.unknown{background:#e6e8eb}
+#strategy-dashboard .legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:.6em 0}
+#strategy-dashboard .legend span{display:inline-flex;align-items:center;gap:8px}
+#strategy-dashboard .legend i{width:22px;height:4px;border-radius:2px;display:inline-block}
+@media(max-width:640px){#strategy-dashboard{padding:0}#strategy-dashboard .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#strategy-dashboard .scroll table{min-width:590px}}
+@media(max-width:540px){#strategy-dashboard .performance-grid{grid-template-columns:1fr}}
+@media(max-width:360px){#strategy-dashboard .two{grid-template-columns:1fr}}
 </style>
-<h1>Strategy 16.12.2026</h1><div class="gray"><small>Середа · W51 · Грудень</small></div>
-<p><strong>Повний звіт за 16.12.</strong> Daily Review / OKR позначено Done. Остання перевірка Payments — 12:39 CET.</p>
-<h2>1 · North Star</h2>
-<div class="card"><div class="gray"><small>Global Goal · €50,000 MRR</small></div>
-<div class="scale" role="img" aria-label="Revenue щонайменше 1250 євро; щонайменше 25 відсотків до 5000 євро"><div class="rail"></div><div class="line"></div><span class="dot" style="left:0;background:#259b52"></span><span class="dot" style="left:33.333%"></span><span class="dot" style="left:66.666%"></span><span class="dot" style="left:100%"></span><span class="marker"></span><h1 class="amount">€1,250</h1><span class="label" style="left:0;transform:none">€0</span><span class="label" style="left:33.333%">€5K</span><span class="label" style="left:66.666%">€10–15K</span><span class="label" style="right:0;transform:none">€50K</span></div>
-<div class="three"><div><span class="gray"><small>Progress</small></span><h3>≥25%</h3></div><div><span class="gray"><small>Remaining</small></span><h3>≤€3,750</h3></div><div><span class="gray"><small>Stage</small></span><h3>Current → €5K</h3></div></div></div>
-<p class="gray"><small>EMERALD MRR €1,100 · Total MRR —, потребує звірки · EMERALD share — · Target &lt;20%</small></p>
-<h2>2 · Monthly Objectives · December 2026</h2><p class="gray"><small>16 / 31 днів · Календарний прогрес 51.6%</small></p><div id="obj" class="grid two"></div>
-<p><strong>Bottleneck:</strong> конвертація можливостей у recurring revenue за обмеженого ресурсу засновника.</p>
-<h2>3 · Monthly OKR</h2><p class="gray"><small>Станом на 16.12.2026 · LivaRava — OKR звірено; фінансовий контроль 12:39 CET.</small></p><div id="month" class="grid"></div>
-<div class="grid two"><div><h3 class="key-number">30.0%</h3><small>🔄 Monthly MRR Progress (proxy)</small></div><div><h3 class="key-number">35.4%</h3><small>🎯 Monthly OKR Progress</small></div></div><p class="gray"><small>Точний Revenue $1,351.0492284 · Remaining $3,148.9507716. Три додаткові Revenue Actions уже включено. LivaRava — OKR прочитано та звірено в цьому чаті; місячні значення підтверджено. Записів у таблицю не виконувалося.</small></p>
-<h2>4 · Strategic Focus</h2><div class="scroll"><table class="standard-table-text"><thead><tr><th><small>Horizon</small></th><th><small>Goal (USD)</small></th><th><small>Focus</small></th><th><small>🔄 MRR</small></th><th><small>🎯 OKR</small></th></tr></thead><tbody id="focus"></tbody></table></div>
-<p class="gray"><small>Global: USD reporting $50K; North Star €50K MRR до 31.12.2027. MRR — Revenue Fact / Plan (proxy). Global = November 2026: Revenue $2,252.89 / $4,500. Year: $28,001.60 / $56,500; OKR — через відсутній січневий план Public Signals. Quarter: $5,833.94 / $13,500. Weekly OKR — неповний реєстр. Day Revenue $0 за перевіркою о 12:39. Денний OKR-агрегат — через неповні компоненти. EUR/USD targets не узгоджено.</small></p>
-<p><strong>M1 · Knowledge Monetization Platform:</strong> один крок аудиту Sparks за наявності ресурсу. M2 · Financial Independence та M3 · Partnership Restructuring — очікування зустрічі з CFO.</p>
-<h2>5 · Weekly OKR · W51</h2><div id="week" class="grid"></div><p class="gray"><small>*5 Revenue Actions реконструйовано; окремий тижневий реєстр не звірено. Weekly plans = monthly × 7/31. Daily Revenue $150 перенесено без зміни неврегульованої формули. Дві сьогоднішні Revenue Actions показано в Daily OKR окремо до звірки агрегатів.</small></p>
-<h2>6 · Daily Execution</h2><p class="gray"><small>План дня · 16.12.2026</small></p><div class="scroll"><table class="standard-table-text"><thead><tr><th><small>Завдання</small></th><th><small>Короткий опис</small></th><th><small>Статус</small></th></tr></thead><tbody id="tasks"></tbody></table></div>
-<h3 class="key-number">6 / 7 · 86%</h3><p><small>Завершені завдання</small></p><div class="track"><div class="fill" style="width:85.714%;background:hsl(107.14,65%,43%)"></div></div><p><strong>One Action:</strong> Під час наступного Payments перевірити надходження EMERALD.</p><p><strong>Очікуваний вплив:</strong> захист €1,100 EMERALD MRR, ясність щодо очікуваної оплати та один завершений крок у Sparks.</p>
 
-<h2>7 · Daily OKR · 16.12.2026</h2><div id="daily" class="grid"></div><p class="gray"><small>2 комерційні пропозиції → 2 Revenue Actions. Надходжень не зафіксовано до 12:39 CET. Інші денні метрики — без підтвердження.</small></p><h2>8 · Strategic Impact</h2>
+<h1>Strategy · {{REPORT_DATE}}</h1>
+<div class="gray"><small>{{WEEKDAY}} · {{ISO_WEEK}} · {{MONTH_LABEL}}</small></div>
+<p>{{REPORT_MODE_AND_VERIFICATION_STATUS}}</p>
+
+<h2>1 · North Star</h2>
+<div class="card">
+  <div class="gray"><small>Global Goal · €50,000 MRR</small></div>
+  <div class="gray"><small>{{NORTH_STAR_REVENUE_FACT}} / €5,000 Revenue</small></div>
+  <div class="scale" role="img" aria-label="{{NORTH_STAR_SCALE_ACCESSIBLE_SUMMARY}}">
+    <div class="rail"></div>
+    <div class="first-segment"><div class="line" style="width:{{NORTH_STAR_MARKER_POSITION_WITHIN_FIRST_SEGMENT}}%"></div>
+      <span class="marker" style="left:{{NORTH_STAR_MARKER_POSITION_WITHIN_FIRST_SEGMENT}}%"></span>
+      <strong class="amount" style="left:{{NORTH_STAR_MARKER_POSITION_WITHIN_FIRST_SEGMENT}}%">{{NORTH_STAR_REVENUE_FACT}}</strong>
+    </div>
+    <span class="dot" style="left:0;background:#259b52"></span><span class="dot" style="left:33.333%"></span><span class="dot" style="left:66.666%"></span><span class="dot" style="left:100%"></span>
+    <span class="label" style="left:0;transform:none">€0</span><span class="label" style="left:33.333%">€5K</span><span class="label" style="left:66.666%">€10–15K</span><span class="label" style="right:0;transform:none">€50K</span>
+  </div>
+  <div class="three"><div><span class="gray"><small>Progress</small></span><strong>{{NORTH_STAR_PROGRESS}}</strong></div><div><span class="gray"><small>Remaining</small></span><strong>{{NORTH_STAR_REMAINING}}</strong></div><div><span class="gray"><small>Stage</small></span><strong>{{NORTH_STAR_STAGE}}</strong></div></div>
+</div>
+<p class="gray"><small>EMERALD MRR {{EMERALD_MRR}} · verified {{EMERALD_MRR_AS_OF}} · Total MRR {{TOTAL_MRR_AND_VERIFICATION_STATUS}} · EMERALD share {{EMERALD_SHARE}} · Target &lt;20%</small></p>
+
+<h2>2 · Monthly Objectives · {{MONTH_LABEL}}</h2>
+<p class="gray"><small>{{CALENDAR_DAY}} / {{DAYS_IN_MONTH}} days · Calendar progress {{CALENDAR_PROGRESS}}</small></p>
+<p class="gray"><small>Objective data verified {{OBJECTIVES_AS_OF}}</small></p>
+<div class="grid two">
+  <article class="card"><div class="gray"><small>D1 · GROW MRR</small></div><h3>{{D1_FACT}}</h3><div class="gray"><small>Target {{D1_PLAN}}</small></div><div class="track"><div class="fill" style="width:{{D1_BAR_FILL}}%;background:{{D1_BAR_COLOR}}"></div></div><div>{{D1_PROGRESS}} · Remaining {{D1_REMAINING}}</div></article>
+  <article class="card"><div class="gray"><small>D2 · NEW MRR</small></div><h3>{{D2_FACT}}</h3><div class="gray"><small>Target {{D2_PLAN}}</small></div><div class="track"><div class="fill" style="width:{{D2_BAR_FILL}}%;background:{{D2_BAR_COLOR}}"></div></div><div>{{D2_PROGRESS}} · Remaining {{D2_REMAINING}}</div></article>
+  <article class="card"><div class="gray"><small>D3 · SALES</small></div><h3>{{D3_FACT}}</h3><div class="gray"><small>Target {{D3_PLAN}}</small></div><div class="track"><div class="fill" style="width:{{D3_BAR_FILL}}%;background:{{D3_BAR_COLOR}}"></div></div><div>{{D3_PROGRESS}} · Remaining {{D3_REMAINING}}</div></article>
+  <article class="card"><div class="gray"><small>D4 · REVENUE</small></div><h3>{{D4_FACT}}</h3><div class="gray"><small>Target {{D4_PLAN}}</small></div><div class="track"><div class="fill" style="width:{{D4_BAR_FILL}}%;background:{{D4_BAR_COLOR}}"></div></div><div>{{D4_PROGRESS}} · Remaining {{D4_REMAINING}}</div></article>
+</div>
+<p><strong>Bottleneck:</strong> {{EVIDENCE_BASED_BOTTLENECK}}</p>
+
+<h2>3 · Monthly OKR</h2>
+<p class="gray"><small>Станом на {{VERIFICATION_DATE}}</small></p>
+<div class="grid">
+  <!-- Repeat this card exactly eight times in canon order; fill one metric per card. -->
+  <article class="metric {{OKR_VALUE_STATE}}"><span class="icon">{{OKR_ICON}}</span><h3 class="value">{{OKR_FACT}}</h3><div class="name">{{OKR_CANONICAL_NAME}}</div><div class="target">{{OKR_TARGET}}</div><div class="track"><div class="fill" style="width:{{OKR_BAR_FILL}}%;background:{{OKR_BAR_COLOR}}"></div></div><div class="pct">{{OKR_ACTUAL_PROGRESS}}</div></article>
+</div>
+<div class="grid two"><div><h3>{{MONTHLY_MRR_PROGRESS}}</h3><small class="gray">🔄 Monthly MRR Progress (proxy)</small></div><div><h3>{{MONTHLY_OKR_PROGRESS}}</h3><small class="gray">🎯 Monthly OKR Progress</small></div></div>
+<p class="gray"><small>{{MONTHLY_OKR_DATA_QUALITY_AND_CAVEATS}}</small></p>
+
+<h2>4 · Strategic Focus</h2>
+<div class="scroll"><table><thead><tr><th>Horizon</th><th>Goal (USD)</th><th>Focus</th><th>🔄 MRR</th><th>🎯 OKR</th></tr></thead><tbody>
+  <!-- Repeat this row exactly six times for Global, Year, Quarter, Month, Week, Day. -->
+  <tr><td>{{HORIZON}}</td><td class="goal"><strong>{{GOAL_USD}}</strong></td><td>{{FOCUS}}</td><td><strong>{{MRR_PROGRESS}}</strong><div class="track"><div class="fill" style="width:{{MRR_BAR_FILL}}%;background:{{MRR_BAR_COLOR}}"></div></div></td><td><strong>{{OKR_PROGRESS}}</strong><div class="track"><div class="fill" style="width:{{OKR_FOCUS_BAR_FILL}}%;background:{{OKR_FOCUS_BAR_COLOR}}"></div></div></td></tr>
+</tbody></table></div>
+<p class="gray"><small>{{STRATEGIC_FOCUS_SCOPE_AND_CAVEATS}}</small></p>
+<h2>5 · Weekly OKR · {{ISO_WEEK}}</h2>
+<div class="grid">
+  <!-- Repeat the Monthly OKR card structure exactly eight times, using weekly facts and plans. -->
+  <article class="metric {{WEEKLY_OKR_VALUE_STATE}}"><span class="icon">{{OKR_ICON}}</span><h3 class="value">{{WEEKLY_OKR_FACT}}</h3><div class="name">{{OKR_CANONICAL_NAME}}</div><div class="target">{{WEEKLY_OKR_TARGET}}</div><div class="track"><div class="fill" style="width:{{WEEKLY_OKR_BAR_FILL}}%;background:{{WEEKLY_OKR_BAR_COLOR}}"></div></div><div class="pct">{{WEEKLY_OKR_ACTUAL_PROGRESS}}</div></article>
+</div>
+<p class="gray"><small>{{WEEKLY_DATA_QUALITY_AND_CAVEATS}}</small></p>
+
+<!-- In morning mode, render only today's planned control tasks as an unnumbered compact Control plan after section 5; use the heading "Control · {{REPORT_DATE}}", omit Daily Review / OKR and completion totals, then show One Action, Expected impact, and the resource check. In full/evening mode, render the full task list as section 6. -->
+<h2>6 · Daily Execution</h2>
+<p class="gray"><small>План дня · {{REPORT_DATE}}</small></p>
+<div class="scroll"><table><thead><tr><th>Завдання</th><th>Короткий опис</th><th>Статус</th></tr></thead><tbody>
+  <!-- Repeat for each task. Daily Review / OKR must be the final row. -->
+  <tr><td>{{TASK_NUMBER_AND_FORMATTED_NAME}}</td><td>{{TASK_DESCRIPTION}}</td><td>{{TASK_STATUS}}</td></tr>
+</tbody></table></div>
+<h3>{{TASKS_DONE}} / {{TASKS_TOTAL}} · {{TASKS_COMPLETION_PERCENT}}</h3>
+<p><small>Завершені завдання</small></p>
+<div class="track"><div class="fill" style="width:{{TASKS_BAR_FILL}}%;background:{{TASKS_BAR_COLOR}}"></div></div>
+<p><strong>One Action:</strong> {{ONE_ACTION}} · {{ONE_ACTION_STATUS}}</p>
+<!-- Morning-only block: show after One Action in the compact morning view; omit in full/evening reports. -->
+<div class="morning-only"><p><strong>Очікуваний вплив:</strong> {{ONE_ACTION_EXPECTED_IMPACT}}</p>
+<p><strong>Початковий ресурс:</strong> енергія {{CURRENT_ENERGY}} · втома {{CURRENT_FATIGUE}} · концентрація {{CURRENT_FOCUS}}</p></div>
+
+<h2>7 · Daily OKR · {{REPORT_DATE}}</h2>
+<!-- Before the first confirmed result, replace the card grid with a short note. After that, render all eight metric cards. -->
+<div class="grid">
+  <article class="metric {{DAILY_OKR_VALUE_STATE}}"><span class="icon">{{OKR_ICON}}</span><h3 class="value">{{DAILY_OKR_FACT}}</h3><div class="name">{{OKR_CANONICAL_NAME}}</div><div class="target">{{DAILY_OKR_TARGET_OR_NOT_APPLICABLE}}</div><div class="track"><div class="fill" style="width:{{DAILY_OKR_BAR_FILL}}%;background:{{DAILY_OKR_BAR_COLOR}}"></div></div><div class="pct">{{DAILY_OKR_PROGRESS_OR_UNKNOWN}}</div></article>
+</div>
+<p class="gray"><small>{{DAILY_OKR_DATA_QUALITY_AND_CAVEATS}}</small></p>
+
+<h2>8 · Strategic Impact</h2>
 <div class="grid two impact-grid">
-  <article class="card"><small class="gray">🛡️ Revenue Protection</small><h3 class="key-number">€1,100</h3><div>EMERALD MRR</div><small class="gray">Комунікацію щодо рахунку проведено. Оплата очікується.</small></article>
-  <article class="card"><small class="gray">💰 Expected Cash Flow</small><h3 class="key-number">€1,200</h3><small class="gray">Потенційні надходження EMERALD та двох експертів. Потребують підтвердження.</small></article>
-  <article class="card"><small class="gray">🔄 New MRR</small><h3 class="key-number">€100</h3><small class="gray">Потенціал конвертації двох експертів. Підтверджений New MRR за день —.</small></article>
-  <article class="card"><small class="gray">🎯 Opportunities</small><h3>LivaRava Sparks</h3><small class="gray">Запланований крок технічного аудиту виконано. Надіслано дві комерційні пропозиції.</small></article>
+  <article class="card"><small class="gray">🛡️ Revenue Protection</small><h3>{{PROTECTED_REVENUE_VALUE}}</h3><div>{{PROTECTED_REVENUE_LABEL}}</div><small class="gray">{{PROTECTION_EVIDENCE_AND_STATUS}}</small></article>
+  <article class="card"><small class="gray">💰 Expected Cash Flow</small><h3>{{EXPECTED_CASH_VALUE}}</h3><small class="gray">{{EXPECTED_CASH_STATUS_AND_SOURCE}}</small></article>
+  <article class="card"><small class="gray">🔄 New MRR</small><h3>{{NEW_MRR_VALUE}}</h3><small class="gray">{{NEW_MRR_STATUS_AND_SOURCE}}</small></article>
+  <article class="card"><small class="gray">🎯 Opportunities</small><h3>{{OPPORTUNITY_NAME}}</h3><small class="gray">{{QUALIFIED_OPPORTUNITY_EVIDENCE_AND_STATUS}}</small></article>
 </div>
 <h3>Cash Position</h3>
-<div class="grid two">
-  <div><small class="gray">15.12.2026</small><h3>€381.76</h3></div>
-  <div><small class="gray">16.12.2026 · 12:39 CET</small><h3>€359.29</h3><small class="cash-delta">−€22.47 (−5.89%)</small></div>
-</div>
-<p>Wise €359.29 · Finom €0.00. Надходжень з 15.12 до 16.12 о 12:39 CET не зафіксовано. Причина зміни залишку невідома.</p>
-<h2>9 · Performance &amp; Sustainability · 16.12.2026</h2>
+<div class="grid two"><div><small class="gray">{{CASH_PREVIOUS_DATE}}</small><h3>{{CASH_PREVIOUS_TOTAL}}</h3></div><div><small class="gray">{{CASH_CURRENT_DATE_AND_TIME}}</small><h3>{{CASH_CURRENT_TOTAL}}</h3><small>{{CASH_DELTA}}</small></div></div>
+<p>{{CASH_BALANCES_BY_SOURCE_AND_CAVEATS}}</p>
+
+<h2>9 · Performance &amp; Sustainability · {{REPORT_DATE}}</h2>
 <div class="performance-grid">
-  <article class="card performance-card"><div>🎯 DEI</div><div class="performance-ring" role="img" aria-label="Ефективність: оцінка відсутня"><h3 class="key-number">—</h3></div><b>—</b><div><small class="gray">vs 15.12</small></div><small class="gray">Ефективність</small></article>
-  <article class="card performance-card"><div>🧠 NASA</div><div class="performance-ring" role="img" aria-label="Навантаження: оцінка відсутня"><h3 class="key-number">—</h3></div><b>—</b><div><small class="gray">vs 15.12</small></div><small class="gray">Навантаження</small></article>
-  <article class="card performance-card"><div>🔋 NFR</div><div class="performance-ring" role="img" aria-label="Потреба у відновленні: оцінка відсутня"><h3 class="key-number">—</h3></div><b>—</b><div><small class="gray">vs 15.12</small></div><small class="gray">Потреба у відновленні</small></article>
+  <article class="card performance-card"><div>🎯 DEI</div><div class="performance-ring {{DEI_SCORE_STATE}}" style="--score-angle:{{DEI_RING_ANGLE}}deg;--score-color:{{DEI_RING_COLOR}}" role="img" aria-label="Ефективність: {{DEI_SCORE_ACCESSIBLE}}"><h3>{{DEI_SCORE}}</h3></div><b>{{DEI_DELTA}}</b><div><small class="gray">vs {{COMPARISON_DATE}}</small></div><small class="gray">Ефективність</small></article>
+  <article class="card performance-card"><div>🧠 NASA</div><div class="performance-ring {{NASA_SCORE_STATE}}" style="--score-angle:{{NASA_RING_ANGLE}}deg;--score-color:{{NASA_RING_COLOR}}" role="img" aria-label="Навантаження: {{NASA_SCORE_ACCESSIBLE}}"><h3>{{NASA_SCORE}}</h3></div><b>{{NASA_DELTA}}</b><div><small class="gray">vs {{COMPARISON_DATE}}</small></div><small class="gray">Навантаження</small></article>
+  <article class="card performance-card"><div>🔋 NFR</div><div class="performance-ring {{NFR_SCORE_STATE}}" style="--score-angle:{{NFR_RING_ANGLE}}deg;--score-color:{{NFR_RING_COLOR}}" role="img" aria-label="Потреба у відновленні: {{NFR_SCORE_ACCESSIBLE}}"><h3>{{NFR_SCORE}}</h3></div><b>{{NFR_DELTA}}</b><div><small class="gray">vs {{COMPARISON_DATE}}</small></div><small class="gray">Потреба у відновленні</small></article>
 </div>
-<p class="gray"><small>DEI, NASA та NFR за 16.12 ще не оцінено.</small></p>
+<p class="gray"><small>{{PERFORMANCE_ASSESSMENT_STATUS_AND_CONTEXT}}</small></p>
 <h3>Performance History</h3>
-<div class="legend" style="display:flex;flex-wrap:wrap;gap:8px 20px;margin:.6em 0"><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:22px;height:4px;border-radius:2px;background:#27944d;display:inline-block"></i>🎯 <b>Зелена</b> — DEI</span><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:22px;height:4px;border-radius:2px;background:#377fc4;display:inline-block"></i>🧠 <b>Синя</b> — 100 − NASA</span><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:22px;height:4px;border-radius:2px;background:#a56ccc;display:inline-block"></i>🔋 <b>Фіолетова</b> — 100 − NFR</span></div>
-<svg viewBox="0 0 640 225" width="100%" role="img" aria-label="Performance History, шкала 0–100, без даних за 16 грудня" style="color:inherit">
-<g fill="currentColor"><text x="0" y="24">100</text><text x="8" y="104">50</text><text x="18" y="184">0</text><text x="40" y="208">10.12</text><text x="133" y="208">11.12</text><text x="415" y="208">14.12</text><text x="508" y="208">15.12</text><text x="596" y="208">16.12</text></g>
-<path d="M45 20H610M45 100H610M45 180H610" stroke="currentColor" opacity=".22" fill="none"/>
-<g fill="none" stroke-width="3"><path d="M55 60L147 61.6L428 61.6L520 55.2" stroke="#27944d"/><path d="M55 124L147 124L428 136L520 142.667" stroke="#377fc4"/><path d="M55 180L147 180L428 165.455L520 180" stroke="#a56ccc"/></g></svg>
-<p class="gray"><small>Кольори ліній: зелена — DEI, синя — 100 − NASA, фіолетова — 100 − NFR. Вище — краще. 16.12 — прогалина.</small></p>
+<div class="legend"><span><i style="background:#27944d"></i>🎯 <b>Зелена</b> — DEI</span><span><i style="background:#377fc4"></i>🧠 <b>Синя</b> — 100 − NASA</span><span><i style="background:#a56ccc"></i>🔋 <b>Фіолетова</b> — 100 − NFR</span></div>
+<svg viewBox="0 0 640 225" width="100%" role="img" aria-label="Performance History, шкала 0–100; {{PERFORMANCE_HISTORY_ACCESSIBLE_SUMMARY}}" style="color:inherit">
+  <g fill="currentColor"><text x="0" y="24">100</text><text x="8" y="104">50</text><text x="18" y="184">0</text>{{PERFORMANCE_HISTORY_DATE_LABELS}}</g>
+  <path d="M45 20H610M45 100H610M45 180H610" stroke="currentColor" opacity=".22" fill="none"/>
+  <!-- Render only verified observations. Leave gaps where data is missing; never interpolate. -->
+  <g fill="none" stroke-width="3"><path d="{{DEI_HISTORY_PATH}}" stroke="#27944d"/><path d="{{NASA_INVERTED_HISTORY_PATH}}" stroke="#377fc4"/><path d="{{NFR_INVERTED_HISTORY_PATH}}" stroke="#a56ccc"/></g>
+</svg>
+<p class="gray"><small>{{PERFORMANCE_HISTORY_CAVEATS}}</small></p>
+
 <h2>10 · Commitments</h2>
-<table><thead><tr><th>Дія</th><th>Строк</th><th>Залежність</th><th>Статус</th></tr></thead><tbody>
-<tr><td><small>Перевірити надходження EMERALD</small></td><td><small>Наступний Payments</small></td><td><small>Оплата €1,100</small></td><td><small>🔵 Waiting</small></td></tr>
-<tr><td><small>Зустріч із CFO щодо M2/M3</small></td><td><small>—</small></td><td><small>Зустріч заплановано, умови ще не погоджені</small></td><td><small>🔵 Waiting</small></td></tr></tbody></table>
+<div class="scroll"><table><thead><tr><th>Дія</th><th>Строк</th><th>Ризик або залежність</th><th>Статус</th></tr></thead><tbody>
+  <!-- Repeat once per confirmed or explicitly proposed commitment. -->
+  <tr><td>{{COMMITMENT_ACTION}}</td><td>{{COMMITMENT_DEADLINE_OR_UNKNOWN}}</td><td>{{COMMITMENT_RISK_OR_DEPENDENCY}}</td><td>{{COMMITMENT_STATUS}}</td></tr>
+</tbody></table></div>
+
 <h2>11 · Conclusion</h2>
-<p><strong>STOP</strong> · Активні завдання завершено. Наступний фокус — Payments та статус EMERALD.</p>
-<p class="gray"><small>Відкриті питання: фінансовий зріз після 12:39, звірка двох нових Revenue Actions у тижневому й місячному обліку, Performance за 16.12 та причина зміни залишку на €22.47.</small></p>
-<script>
-(()=>{const r=document.getElementById('strategy16full'),h=p=>`hsl(${Math.min(p,100)*1.25},65%,43%)`,bar=p=>`<div class="track"><div class="fill" style="width:${p===null?0:Math.max(1.5,Math.min(p,100))}%;background:${p===null?'#aaa':h(p)}"></div></div>`;
-const names=['Revenue Actions','Sales Conversations','Calls / Meetings','Sales / Deals','Daily Revenue','Monthly Recurring','Monthly Revenue','Public Signals'],icons=['🎯','💬','📞','🤝','💵','🔄','💰','📣'];
-const cards=(id,v,plan,p)=>r.querySelector('#'+id).innerHTML=v.map((x,i)=>`<div class="metric"><span class="icon">${icons[i]}</span><h1 class="value">${x}</h1><span>${names[i]}</span><div class="plan"><small>${plan[i]}</small></div>${bar(p[i])}<div class="pct" style="color:${p[i]===null?'#697078':h(p[i])}"><small>${p[i]===null?'—':(p[i]===0?'0.0':Math.round(p[i]))+'%'}</small></div></div>`).join('');
-cards('month',['33','8','6','3','$45','$0','$1,351','1'],['60','30','15','7','$150','$1,000','$4,500','8'],[55,8/30*100,40,3/7*100,30,0,1351.0492284/4500*100,12.5]);
-cards('daily',['2','—','—','—','$0','—','$0','—'],['1.94','0.97','0.48','0.23','$145.16','$32.26','$145.16','0.26'],[2/(60/31)*100,null,null,null,0,null,0,null]);
-cards('week',['5*','—','1','—','$0','—','$0','—'],['13.55','6.77','3.39','1.58','$150','$225.81','$1,016.13','1.81'],[5/(60*7/31)*100,null,1/(15*7/31)*100,null,0,null,0,null]);
-r.querySelector('#obj').innerHTML=[['D1 · GROW MRR','€0','€250',0,'€250'],['D2 · NEW MRR','€0','€1,000',0,'€1,000'],['D3 · SALES','€30','€1,000',3,'€970'],['D4 · REVENUE','≥€1,250','€4,000',31.25,'≤€2,750']].map((d,i)=>`<div class="card"><div class="gray"><small>${d[0]}</small></div><h1 class="value">${d[1]}</h1><div class="plan"><small>Plan ${d[2]}</small></div>${bar(d[3])}<div class="pct" style="color:${h(d[3])}">${i===3?'≥':''}${d[3]}%</div><div class="gray"><small>Remaining ${d[4]}</small></div></div>`).join('');
-const metric=p=>`<div class="score"><small>${p===null?'—':p.toFixed(1)+'%'}</small></div>${bar(p)}`;
-r.querySelector('#focus').innerHTML=[['Global','$50,000','Prosperity',50.0642648,109.071428571],['Year','$56,500','Expansion',49.560355365,null],['Quarter','$13,500','Stabilisation',43.214338674,64.746031746],['Month','$4,500','MRR Growth',1351.0492284/4500*100,35.357142857],['Week','$1,016.13','MRR Conversion',0,null],['Day','$145.16','Revenue Protection',0,null]].map(d=>`<tr><td><small>${d[0]}</small></td><td class="goal"><small><b>${d[1]}</b></small></td><td><small>${d[2]}</small></td><td>${metric(d[3])}</td><td>${metric(d[4])}</td></tr>`).join('');
-const tasks=[
-['1 · ⚡ 🛠 Control · Payments','Wise €359.29 · Finom €0.00. За 15–16.12 до 12:39 надходжень немає.','🟢 Done'],
-['2 · ⚡ 🛠 Control · CRM','Перевірку завершено.','🟢 Done'],
-['3 · ⚡ 🛠 Control · Inbox','Надіслано дві комерційні пропозиції.','🟢 Done'],
-['4 · ⏳ 💰 Revenue Action · EMERALD','Очікуємо €1,100. Повторний контакт зараз не потрібен.','🔵 Waiting'],
-['5 · ⚡ 🎯 Strategic · Sparks','Технічний аудит: запланований крок виконано.','🟢 Done'],
-['6 · ⚡ 🛠 Control · LRC UBC Expert','Дотик виконано. Кваліфікацію не підтверджено.','🟢 Done'],
-['7 · ⚡ 🛠 Control · Daily Review / OKR','Виконання підтверджено засновником.','🟢 Done']
-];
-r.querySelector('#tasks').innerHTML=tasks.map(row=>'<tr>'+row.map(value=>'<td><small>'+value+'</small></td>').join('')+'</tr>').join('');
-})();
-</script>
+<p><strong>{{STOP_FOCUS_RECOVER_OR_PENDING}}</strong> · {{EVIDENCE_BASED_REASON}}</p>
+<p>Наступний фокус: {{NEXT_FOCUS}}</p>
+<p class="gray"><small>Матеріальні прогалини: {{MATERIAL_DATA_OR_SOURCE_GAPS}}</small></p>
 </div>
