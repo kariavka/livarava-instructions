@@ -1,9 +1,9 @@
 ---
-name: LivaRava Style Refactor Rules
-description: "Use when auditing, writing, organizing, or refactoring SCSS/CSS in LivaRava projects, including stylesheet ownership cleanup and styled-components migration."
-applyTo: "**/*.scss, **/*.css, **/package.json, **/package-lock.json, **/yarn.lock, **/pnpm-lock.yaml"
+name: LivaRava Design System Canon and Style Rules
+description: "Use when auditing or evolving shared components and design patterns across LivaRava products, or refactoring SCSS/CSS, stylesheet ownership, and styled-components."
+applyTo: "**/*.{js,jsx,ts,tsx,scss,css,package.json,package-lock.json,yarn.lock,pnpm-lock.yaml}"
 ---
-# Style Guidelines
+# Design System Canon and Style Guidelines
 
 ## Scope and intent
 
@@ -49,7 +49,41 @@ Bootstrap has nothing to say, not the first thing you reach for.
 - Inventory stylesheets, app entry points, and all style imports.
 - Trace major pages/components to map selectors to real usage.
 - Identify duplicated selectors/declarations, stale rules, misplaced rules, and durable inline styles that belong in stylesheets.
-- Inspect `livarava-www` and `livarava-mail` when available for reusable patterns, components, and style decisions.
+- Search every applicable LivaRava product for functionally equivalent components and design patterns before choosing a reference or starting a new implementation. No product has permanent priority as a design reference; a canonical implementation may come from any product.
+- Compare the implementations using observed evidence for functionality, usability, visual quality, simplicity, reusability, maintainability, performance, responsiveness, accessibility, and reliability. Record constraints and tradeoffs; do not assume that one product's version is strongest because it is already called canonical.
+- Combine complementary strengths when that produces a simpler, more reusable and maintainable canonical result. Reuse an existing canonical component when suitable; do not create a parallel implementation.
+
+## Best Implementation Wins
+
+When equivalent components or patterns differ across products, select the strongest implementation from the cross-product comparison, regardless of origin. Establish one canonical implementation and record its owner, source location, supported use cases, extension points, and evidence for selection.
+
+- Consolidate reusable behavior and presentation into the shared component library when an appropriate shared library exists. If it does not, document the canonical component's central ownership and the proposed shared-library destination as an audit finding; do not create a second product implementation as a substitute.
+- Adopt the canonical component across applicable products. Express legitimate product differences through configuration, composition, or documented extension points rather than copied components.
+- Gradually deprecate redundant implementations after consumers have migrated. Identify affected products, compatibility constraints, migration steps, and a removal condition; do not delete a variant before its behavior and consumers are accounted for.
+- Maintain and evolve the canonical implementation centrally. Reopen the comparison when materially different evidence, requirements, or platform constraints arise; product origin alone is not a reason to retain or reject an implementation.
+
+## Component lifecycle and design governance
+
+Use this lifecycle for shared or duplicated components:
+
+1. **Discover** implementations and consumers across all applicable products.
+2. **Compare** behavior and quality against the criteria above, with evidence and product constraints.
+3. **Select** one canonical implementation; combine strengths only where the result remains coherent.
+4. **Consolidate** shared responsibilities in the shared component library and define supported configuration or composition points.
+5. **Adopt** the canonical implementation across applicable products, documenting justified exceptions.
+6. **Deprecate** redundant versions with a staged migration and explicit removal condition.
+7. **Maintain** the canonical implementation centrally and update its usage and extension guidance.
+
+Design reviews must not designate a permanent reference product. They must explain the evidence behind the current canonical choice, account for product-specific requirements, and record any exception or deferred consolidation. A new component is justified only when discovery shows no suitable canonical component or a documented constraint makes extension impractical.
+
+## Cross-product audit deliverables
+
+For a design-system audit involving duplicated components or patterns, include a comparison and consolidation matrix. Use one row per implementation and include:
+
+| Product and component | Location and consumers | Functionality and constraints | Quality evidence (usability, visual quality, simplicity, reuse, maintenance, performance, responsiveness, accessibility, reliability) | Strengths and gaps | Decision and rationale | Canonical/shared-library target | Adoption or variant plan | Deprecation and migration condition |
+|---|---|---|---|---|---|---|---|---|
+
+Support ratings with concrete observations, checks, or user-facing behavior; do not use unsupported scores. The audit summary must identify the selected canonical implementation, complementary strengths retained, affected products, justified product-specific variations, migration sequence, and central owner. Mark criteria as not assessed when evidence is unavailable.
 
 ## File ownership and structure
 
@@ -66,9 +100,9 @@ Bootstrap has nothing to say, not the first thing you reach for.
 
 ## Reuse and migration policy
 
-- Reuse established styles/components from `livarava-www` or `livarava-mail` before inventing new ones.
-- Validate compatibility of reused patterns (deps, routing, data assumptions, responsiveness) before adoption.
-- If Footer is outdated, align with current footer grouping/link structure from `livarava-www`, adapting URLs/data as needed.
+- Reuse the selected canonical component or pattern from any LivaRava product before inventing a new one. `livarava-www` and `livarava-mail` are candidates for comparison, not privileged references.
+- Validate compatibility of reused patterns (dependencies, routing, data assumptions, responsiveness, accessibility) before adoption, and preserve explicit product-specific behavior through documented extension points.
+- When Footer implementations differ, compare them across applicable products and adopt the strongest evidenced grouping and presentation while preserving each product's required links, data, and behavior.
 
 ## styled-components and inline styles
 
@@ -87,6 +121,11 @@ Bootstrap has nothing to say, not the first thing you reach for.
 
 - Confirm style ownership is correct and imports are not duplicated.
 - Confirm no stale/conflicting declarations remain.
+- Search all applicable products for equivalent components/patterns and record the comparison evidence before selecting a canonical implementation.
+- Confirm the selected implementation wins on the reviewed criteria, irrespective of product origin; document unassessed criteria and justified exceptions.
+- Confirm reusable behavior is consolidated in the shared component library where appropriate, and product differences use configuration, composition, or documented extension points.
+- Confirm affected products have an adoption plan, redundant versions have a staged deprecation/removal condition, and the canonical implementation has a central owner.
+- Include the cross-product comparison and consolidation matrix in audit deliverables.
 - Verify representative pages/components across relevant breakpoints and touched interactive states.
 - Run applicable diagnostics/lint/tests/build for the repository.
 - Report changed files, deviations, remaining `styled-components` (if any), and checks not executed.

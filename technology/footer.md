@@ -5,8 +5,8 @@ applyTo: "**/components/**/footer/**, **/styles/footer.scss, **/lib/Navigation.j
 ---
 # Footer Guidelines
 
-- Use `livarava-www` and `livarava-mail` as the reference base. Reuse their Footer components and styles before writing new ones.
-- If a Footer is outdated, always follow the current link structure and grouping in `livarava-www`, adapting URLs and data only as the target project requires.
+- Compare Footer implementations across applicable products and reuse the strongest evidenced canonical component and styles before writing anything new, following `style.md`. `livarava-www` and `livarava-mail` are candidates, not permanently prioritized references.
+- If a Footer is outdated, adopt the selected canonical grouping and presentation while preserving required product-specific links, URLs, and data through configuration, composition, or documented extension points.
 - Footer styles live in `footer.scss`; use the universal `.footer` class and project-neutral names. Do not leave Footer rules in `globals.scss`, `livarava.scss`, or project stylesheets.
 - Avoid `styled-components` and large inline styles.
 

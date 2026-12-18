@@ -15,9 +15,9 @@ Header is one composed component with three independent children. Each child own
 ## 1. Header (shared rules)
 
 ### Reference and scope
-- `livarava-www` is the canonical and highest-priority reference for Header behavior and implementation, especially search. Reuse its components, data flow and interaction patterns first; adapt only what is project-specific (routes, data, branding).
-- `livarava-mail` and other projects are secondary references only. When their Header or search behavior differs from `livarava-www`, follow `livarava-www` unless the user explicitly requests a project-specific change.
-- Do not replace or redesign canonical `livarava-www` behavior to match a generic recommendation or another project's implementation. Treat any such change as a behavior change that requires an explicit request.
+- Compare equivalent Header and search implementations across applicable products before selecting or changing the canonical implementation; use the evidence-based criteria and lifecycle in `style.md`. No product has permanent priority as a design reference, and the canonical implementation may originate from any product.
+- Preserve documented product-specific routes, data, branding, and behavior through configuration, composition, or extension points. When implementations differ, do not copy one product blindly or create a duplicate component; record the selected behavior and rationale in the cross-product comparison matrix for a design-system audit.
+- Existing Header behavior requirements below define the current shared contract. Change that contract only through an explicit, reviewed design decision based on the cross-product comparison; product origin alone does not determine the decision.
 - Keep the Header, its menus and its search as separate components with one responsibility per file. Do not add Dynamic/Static/View variants or other extra layers for the same menu.
 
 ### Files and structure
@@ -51,7 +51,7 @@ Header components live together in `components/common/header/`. Keep exactly the
 - Account link objects use `{ label, href, icon, hostPath }`. Render `hostPath: true` as a plain `<a>` and current-project routes as `Link`. Keep the base account paths `/dashboard/`, `/profile/`, `/billing/`, and `/settings/` host-relative; keep `/signout/` as an internal `Link`. Project-specific links are a separate group between base links and Log Out.
 
 ### Styles
-- All Header styles are in the project's single `styles/header.scss`. Keep them as close to identical to the canonical `livarava-www` styles as possible. Do not create per-component Header stylesheets or put Header rules in `globals.scss`, `livarava.scss`, or project/subproject stylesheets. Avoid `styled-components` and large inline styles.
+- All Header styles are in the project's single `styles/header.scss`. Keep them aligned with the selected cross-product canonical styles, allowing documented product-specific variations through configuration or composition. Do not create per-component Header stylesheets or put Header rules in `globals.scss`, `livarava.scss`, or project/subproject stylesheets. Avoid `styled-components` and large inline styles.
 - `header.scss` is imported once from `pages/_app.js`, after `globals.scss` and `livarava.scss` and before `footer.scss`. Do not override Header styles later in another stylesheet; intentional visual differences require an explicit reason and should remain in `header.scss`.
 - Class names are project-neutral with the `header-*` prefix; the root is `.header`:
   - Layout: `.header`, `.header-navbar`
@@ -113,7 +113,7 @@ useEffect(() => {
 
 ## 2. HeaderSearch
 
-- The `livarava-www` search is the source of truth. Implement and validate search behavior there first; other projects adopt that behavior and may adapt only project-specific routes or presentation.
+- The selected canonical search implementation is the source of truth for shared behavior. Establish or revise that selection through the cross-product comparison in `style.md`; do not assume `livarava-www` has permanent priority. Other projects adopt the canonical behavior and express legitimate differences through documented routes, configuration, or composition.
 - The behavior is composed across `HeaderSearch.js`, `components/input/InputAutocomplete.js`, the autocomplete Redux action, and the callbacks in `Header.js`. Keep these responsibilities connected; do not move or replace the search flow unnecessarily.
 - `HeaderSearch.js` is the panel wrapper: it returns `null` when closed, renders `.header-search` with `data-header-panel` and the shared project-neutral ID `headerSearchPanel`, and passes `onClose`, `onSelect`, and `onCreate` to `InputAutocomplete`. The search toggle's `aria-controls` must match this ID.
 - Query the existing autocomplete API through the canonical Redux/API flow. Normalize the query by trimming it and collapsing repeated whitespace; do not request until it has at least 3 characters. Debounce typing by about 500 ms, cancel the pending timer when the query changes or the panel closes, request up to 5 results, and sort by `-created`. Suppress duplicate requests for the same normalized query. Submitting explicitly may run the current query immediately.

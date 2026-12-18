@@ -1,41 +1,176 @@
 ---
-name: LivaRava Ports and Local Hosts
-description: "Use when choosing or changing a dev port, a Docker compose port mapping, an EXPOSE line, a Next.js basePath, or allowedDevOrigins in LivaRava projects, and when a local project is not reachable through local.livarava.com."
+name: LivaRava Development Port Registry
+description: "Use when assigning, auditing, or changing a development host port, Docker port publication, container listener, infrastructure listener, local proxy route, or SSH forward in LivaRava projects."
 applyTo: "**/Dockerfile, **/Dockerfile.*, **/docker-compose*.yml, **/compose*.yml, **/Makefile, **/next.config.js, **/next.config.mjs, **/next.config.ts"
 ---
-# Ports and Local Hosts
+# Development Port Registry
 
-This is the ports document the Docker and Makefile instructions refer to. The source of truth is the local nginx server block for `local.livarava.com` (`/opt/homebrew/etc/nginx/servers/livarava.conf`); keep this table in sync with it.
+This file is the single authoritative registry for LivaRava development port
+allocations, container mappings, and their evidence. A row marked **Reserved**
+records configuration or an explicit reservation; it does not claim that a
+service is running. A runtime listener is **Observed** only with a dated,
+read-only host observation. Check conflicts by host, protocol, bind address,
+and host port; a container port is a separate network namespace.
 
-Checked on the Linux dev host on 2026-10-20: that path does not exist, there is no `/etc/nginx`, no `nginx` binary, and no `*.livarava.com` entry in `/etc/hosts`, so `http://local.community.livarava.com/community/` does not resolve and projects are reached directly on `127.0.0.1:<port>`. The nginx path above is a macOS Homebrew location and describes a different machine. The table below stays authoritative for ports, `basePath` and the `Host` values to put in `allowedDevOrigins`; just include `127.0.0.1` alongside the hostname so the dev server also works without the proxy.
+## Application and backend port allocations
 
-All frontend projects are reached through that one nginx front end, not directly on their port. A project's dev port, its `EXPOSE`, its compose port mapping, its `Makefile` run target and its `basePath` must all agree with this table.
+Configuration and repository evidence below were inspected on 2026-12-18.
+Unless stated otherwise, Docker Compose entries omit a host IP, so the declared
+publication uses the Docker default wildcard bind; the actual IPv4/IPv6 socket
+and firewall reachability were not observable in this audit. `host → target`
+is `host port → container/listener port`.
 
-| Port | Path | Project | basePath | `Host` nginx forwards |
-|------|------|---------|----------|------------------------|
-| 3000 | `/` | `livarava-www` | none | `$host` -> `local.livarava.com` |
-| 3001 | `/blog` | `livarava-blog` | `/blog` | `local.blog.livarava.com` (overridden) |
-| 3002 | `/business` | `livarava-business` | `/business` | `$host` -> `local.livarava.com` |
-| 3003 | `/community` | `livarava-community` | `/community` | `local.community.livarava.com` (overridden) |
-| 3004 | `/events` | `livarava-events` | `/events` | upstream default |
-| 3005 | `/` on `local.id.livarava.com` and `local.accounts.livarava.com` | `livarava-accounts` | none | `$host` |
-| 3006 | `/quiz` | quiz | `/quiz` | upstream default |
-| 3007 | `/sites` | `livarava-sites` | `/sites` | upstream default |
-| 3008 | `/gift` | gift | `/gift` | upstream default |
-| 3009 | `/finance` | finance | `/finance` | upstream default |
-| 3010 | `/technology` | technology | `/technology` | upstream default |
-| 3011 | `/mail` | `livarava-mail` | `/mail` | upstream default |
+| Host | Protocol | Bind address | Host → target | Project / purpose | Allocation state and evidence | Runtime listener |
+|---|---|---|---:|---|---|---|
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3000 → 3000 | `livarava-www`, Next.js, `basePath` none | Reserved; Compose and Makefile | Not verified |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3001 → 3001 | `livarava-blog`, Next.js, `/blog` | Reserved; Compose and Makefile | Not verified |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3002 → 3002 | `livarava-business`, Next.js, `/business` | Reserved; Compose and Makefile | Not verified |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3003 → 3003 | `livarava-community`, Next.js, `/community` | Allocation verified on `livarava-develop`, 2026-12-18; Compose and Makefile agree | Not verified in this audit |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3004 → 3004 | `livarava-events`, Next.js, `/events` | Reserved; Compose | Not verified |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3005 → 3005 | `livarava-accounts`, Next.js, `basePath` none | Allocation verified on `livarava-develop`, 2026-12-18; Compose and Makefile agree | Not verified in this audit |
+| `livarava-develop` | TCP | Unverified | 3006 → unknown | Quiz | Retained from the prior registry; no current project config/checkout found | Not verified |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3007 → 3007 | `livarava-sites`, Next.js, `/sites` | Reserved; Compose and Makefile | Not verified |
+| `livarava-develop` | TCP | Unverified | 3008 → unknown | Gift | Retained from the prior registry; no current project config/checkout found | Not verified |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3009 → 3009 | `livarava-finance`, Next.js, `/finance` | Reserved; Compose and Makefile | Not verified |
+| `livarava-develop` | TCP | Unverified | 3010 → unknown | Technology | Retained from the prior registry; no current project config/checkout found | Not verified |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3011 → 3011 | `livarava-mail`, Next.js, `/mail` | Reserved; Compose and Makefile | Not verified |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3012 → 3012 | Existing `livarava-sparks` container, Next.js, `/sparks` | Allocation verified on `livarava-develop`, 2026-12-18; Compose, Dockerfile, and README agree | Prior report at 2026-12-18 02:12 recorded port occupied by container `sparks`; not rechecked in this audit |
+| `livarava-develop` | TCP | `127.0.0.1` preferred; not configured yet | 3013 → 3012 | `livarava-sparks` additional development host port, `/sparks` | Reserved for Sparks by user on 2026-12-18; `ss` and `docker ps` check on 2026-12-18 found no listener or Docker publication; Compose mapping not yet made | Observed free in that check; point-in-time only |
+| `livarava-develop` (if deployed here) | TCP | Docker wildcard (host IP omitted) | 3200 → 3200 | `livarava-framework` | Reserved; Compose. Historical inventory also listed `livarava-framework-1` on 3200, but that checkout was absent during this audit | Not verified; duplicate may still exist outside available workspace |
+| `livarava-develop` (if deployed here) | TCP | Docker wildcard (host IP omitted) | 4200 → 4200 | `livarava-web`, Ember dev server | Reserved; Compose | Not verified |
+| `livarava-develop` (if deployed here) | TCP | Docker wildcard (host IP omitted) | 7020 → 7020 | `livarava-web`, auxiliary configured port | Reserved; Compose | Not verified |
+| `livarava-develop` (if deployed here) | TCP | Docker wildcard (host IP omitted) | 7357 → 7357 | `livarava-web`, auxiliary configured port | Reserved; Compose | Not verified |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 5001 → 5001 | `livarava` API container | Allocation verified on `livarava-develop`, 2026-12-18; Compose and `run_api.py` agree | Not verified in this audit |
+| `livarava-develop` (if `livarava` Compose is deployed here) | TCP | Docker wildcard (host IP omitted) | 5002 → 5000 | `livarava` app container; app listener is port 5000 inside the container | Reserved; Compose maps host 5002 to container 5000; `run_app.py` listens on `0.0.0.0:5000` in its container | Not verified |
 
-Backend, not Next.js projects: `5000` serves `/act`, `/goto`, `/payment`, `/invoice`, `/ticket`; `5001` serves `/api` and `/static`; `5002` serves `/socket.io`.
+Expo in `livarava-mobile` has no explicit server port in its project config; its
+CLI-selected port is not a reservation in this registry. Confirm its actual
+listener before allocating a fixed host port.
 
-## Consequences for Next.js config
+The legacy 3006, 3008, and 3010 entries are preserved as **unverified
+reservations**, not confirmed services. Verify ownership and configuration
+before reusing them. Other project port inventories are point-in-time reports;
+this file remains authoritative.
 
-- Every project is served cross-origin from the dev server's point of view, because the browser's origin is `local.livarava.com` while the dev server listens on a container port. Next 16 blocks dev resources in that situation, so each project needs `allowedDevOrigins` in `next.config.js` or hot reload dies silently. See the Next.js instructions.
-- The value must match the `Host` header nginx actually forwards, which is the right-hand column above - not always `local.livarava.com`. `livarava-blog` needs `local.blog.livarava.com`, `livarava-community` needs `local.community.livarava.com`, and `livarava-accounts` needs both `local.id.livarava.com` and `local.accounts.livarava.com`. Where no `proxy_set_header Host` is present, nginx forwards the upstream address, so include `127.0.0.1` alongside the hostname.
-- HMR needs the websocket upgrade headers (`proxy_set_header Upgrade $http_upgrade;` and `Connection "upgrade";`) on that location block. If a project's location block lacks them, hot reload will not work no matter what the app config says.
-- `/blog` and `/community` are proxied with the path included in `proxy_pass`, so their `basePath` must match the location name exactly.
+Port 3013 is reserved for a separate Sparks development access on the host;
+the existing container port remains 3012. A read-only check on 2026-12-18
+found no TCP listener on 3013 and no Docker publication for it. This is a
+point-in-time observation, not a future availability guarantee. The reservation
+does not update `livarava-sparks` Compose, Makefile, or Next.js configuration;
+recheck the port before configuring or starting that additional instance.
 
-## Changing a port
+## Backend routing and possible conflicts
 
-- Never pick a port ad hoc: take the next free number from this table, then update, in this order, the nginx location block, `docker-compose.yml` (mapping and `command`), `Dockerfile` (`EXPOSE` and `CMD`), the `Makefile` run target, and `basePath` in `next.config.js`.
-- Reload nginx after editing its config, and verify the project answers through `local.livarava.com/<path>`, not only on `127.0.0.1:<port>`.
+- `run_api.py` listens on `0.0.0.0:5001`; Compose publishes host 5001 to
+  container 5001. This is the verified `livarava` allocation from
+  2026-12-18, but no current listener was observed.
+- `run_app.py` listens on container port 5000; Compose publishes host 5002 to
+  that container port. The checked-in `www.conf` and `master.conf` route
+  `/socket.io` to `127.0.0.1:5002`. A proxy target does not itself reserve or
+  listen on that port. The older registry's statement that action routes
+  directly use host port 5000 is not supported by the checked-in Nginx files;
+  `develop.conf` routes app/API traffic through named Unix-socket uWSGI
+  upstreams.
+- `run_socketio.py` is an alternative startup script that selects port 5002.
+  It is not the Compose `app` command. Running it as a host process while the
+  Compose mapping `5002:5000` is active can conflict on host TCP 5002. Confirm
+  which process owns `/socket.io` before changing either route or allocation.
+- There is no Compose host publication for port 5000. It is the app container
+  listener and must not be confused with host port 5002. A separately launched
+  native app process on host port 5000 would be a different allocation and
+  needs an explicit registry entry.
+- Host TCP 6379 is published by the Redis Compose service. A pre-existing host
+  Redis listener could prevent this wildcard publication or overlap with a
+  native Redis service. An older `livarava-mail/PROJECT-PORTS.md` snapshot
+  reported 6379 busy, but its live status is unknown. The monolith config also
+  uses `localhost:6379`; whether each client runs on the host or in a container
+  affects whether that address reaches host Redis or the client's own network
+  namespace. Verify this before changing firewall or bind settings.
+- Current checked-in Compose host ports are distinct across the available
+  frontend configs. The historical 3200 overlap with `livarava-framework-1`
+  remains open because that checkout/config could not be inspected.
+
+## Infrastructure listeners and SSH forwards
+
+These are infrastructure declarations, not application allocations. Their
+configuration presence does not prove a running listener. Bind addresses are
+shown as configured; unspecified `listen` addresses mean wildcard/default.
+
+| Host | Protocol | Bind address | Port | Purpose | Evidence and state |
+|---|---|---|---:|---|---|
+| `livarava-develop` (if `livarava` Compose is deployed here) | TCP | Docker wildcard (host IP omitted) | 6379 → 6379 | Redis | Reserved by Compose; an older inventory snapshot reported a busy listener, current state unknown |
+| `livarava-develop` (if `livarava` Compose is deployed here) | TCP | Docker wildcard (host IP omitted) | 7474 → 7474 | Neo4j HTTP | Reserved by Compose; runtime not verified |
+| `livarava-develop` (if `livarava` Compose is deployed here) | TCP | Docker wildcard (host IP omitted) | 7686 → 7686 | Neo4j/Bolt mapping | Reserved by Compose; application config refers to 7687, so this needs reconciliation |
+| `livarava-develop` | TCP | Public interface; address not inspected | 22 | SSH administration | Public SSH must remain available (task requirement); live socket/firewall not observed |
+| Nginx target host, unverified | TCP | Wildcard/default | 80, 443 | HTTP/TLS ingress | Present in checked-in Nginx site configs; active host and listeners not verified. Native internal development Nginx is planned, not confirmed as deployed |
+| Nginx target host, unverified | TCP | Wildcard/default (`listen 8080`) | 8080 | Nginx status endpoint | Present in `conf/nginx/conf.d/status.conf`; its loopback-only alternative is commented out; runtime and exposure are unverified |
+
+No `LocalForward`, `RemoteForward`, or `DynamicForward` declarations were found
+in the inspected project configs. User SSH configuration and active SSH
+sessions were not inspected. A `LocalForward` binds on the SSH client's host;
+a `RemoteForward` binds on the SSH server. Record each forward against the
+host where its listening socket exists; do not treat an Nginx upstream or an
+SSH forwarding destination as a port listener.
+
+## Access and security status
+
+- Public SSH access remains available and must not be blocked by port or
+  firewall work.
+- Application ports are intended for internal access. Loopback-only host
+  publication is preferred when a local reverse proxy is the sole entry point.
+  Current Compose mappings omit a host bind address, which configures wildcard
+  publication; this audit could not confirm actual reachability or firewall
+  filtering. Do not describe those services as secured/internal solely from
+  intent.
+- Native internal Nginx is planned. UFW configuration is in progress. Until
+  both are verified, preserve the current required access paths and treat
+  wildcard app publications as potentially externally reachable.
+- Preserve required container-to-host connectivity when tightening UFW or
+  changing bind addresses. Verify Docker bridge and host-gateway flows before
+  applying any firewall policy; this registry update does not alter them.
+- The source Nginx status config declares wildcard port 8080. Treat that as a
+  security review item; do not expose it publicly without an explicit access
+  policy.
+
+Security status is separate from allocation status: a reserved port can be
+unreachable, loopback-only, or publicly reachable depending on bind address,
+Nginx, Docker, firewall, and host configuration.
+
+## Registry update procedure
+
+1. Inspect the current registry, all relevant project Compose/Docker/Makefile
+   and app listener configs, Nginx routes, and host allocations before choosing
+   a port. Preserve valid reservations; check collisions by host, protocol,
+   bind address, and host port.
+2. Record the container/listener port separately from the host-published port.
+   A proxy upstream or `EXPOSE` declaration alone is not proof of a host
+   listener. Do not confuse application, infrastructure, and SSH-forward
+   ports.
+3. Label each row as a configuration reservation, a server-verified
+   allocation, or a dated observed running listener. Include the evidence date
+   and source. Mark missing or blocked evidence as **Unverified**, never
+   **Free**.
+4. Prefer loopback host publication for internal applications where compatible
+   with the planned proxy and required container-to-host connectivity. Keep
+   public SSH reachable; coordinate any UFW or Nginx changes with the owner.
+5. Update this registry as the single authoritative allocation record and add
+   a concise entry under `Unreleased` in `CHANGELOG.md`. Do not change project
+   configs, services, firewall rules, or infrastructure as part of a registry
+   update unless explicitly authorized.
+6. Verify read-only with host socket and Docker inspection where permitted,
+   then run `git diff --check` and confirm only intended documentation files
+   changed. Record blocked checks and remaining questions.
+
+## Next.js local development
+
+- Configure `allowedDevOrigins` for the actual browser origin and forwarded
+  `Host` header. Include loopback origins only when direct local access is
+  needed. Verify the current proxy headers instead of assuming a route exists.
+- Keep each app's `basePath` aligned with its intended URL prefix. A basePath
+  does not create an Nginx route; record/provision the route separately when
+  the internal Nginx gateway is deployed.
+- Nginx upstream targets such as `127.0.0.1:3000` are destinations, not
+  listeners or additional allocations. The checked-in `develop.conf` currently
+  sends `/autocomplete` to port 3000 and uses Unix-socket uWSGI upstreams for
+  API/app traffic; it does not prove that the other development apps are routed
+  through Nginx.

@@ -5,6 +5,19 @@ in the root `VERSION`; see `versioning.md`.
 
 ## Unreleased
 
+- Finalized the development port registry with the Sparks allocation, explicit
+  reservation/runtime evidence, application and infrastructure port
+  separation, backend and Redis conflict notes, access/security status, and an
+  update procedure.
+- Reserved host TCP 3013 for a separate `livarava-sparks` development instance,
+  targeting container port 3012; a 2026-12-18 `ss`/Docker check found no
+  listener or Docker publication, while project configuration remains unchanged.
+
+- Added the evidence-based “Best Implementation Wins” principle, shared
+  component lifecycle, design governance, cross-product comparison and
+  consolidation matrix, and review checklist. Removed permanent `livarava-www`
+  reference priority from Header and Footer guidance.
+
 ## 2.0.0 — 2026-12-18
 
 - Added the Security Architecture Canon as section 6 of `conventions.md`
