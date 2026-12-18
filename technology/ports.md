@@ -6,11 +6,12 @@ applyTo: "**/Dockerfile, **/Dockerfile.*, **/docker-compose*.yml, **/compose*.ym
 # Development Port Registry
 
 This file is the single authoritative registry for LivaRava development port
-allocations, container mappings, and their evidence. A row marked **Reserved**
-records configuration or an explicit reservation; it does not claim that a
-service is running. A runtime listener is **Observed** only with a dated,
-read-only host observation. Check conflicts by host, protocol, bind address,
-and host port; a container port is a separate network namespace.
+allocations, container mappings, and their evidence. The deployment and access
+standard lives in `technology/docker.md`. A row marked **Reserved** records
+configuration or an explicit reservation; it does not claim that a service is
+running. A runtime listener is **Observed** only with a dated, read-only host
+observation. Check conflicts by host, protocol, bind address, and host port; a
+container port is a separate network namespace.
 
 ## Application and backend port allocations
 
@@ -27,15 +28,15 @@ is `host port → container/listener port`.
 | `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3002 → 3002 | `livarava-business`, Next.js, `/business` | Reserved; Compose and Makefile | Not verified |
 | `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3003 → 3003 | `livarava-community`, Next.js, `/community` | Allocation verified on `livarava-develop`, 2026-12-18; Compose and Makefile agree | Not verified in this audit |
 | `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3004 → 3004 | `livarava-events`, Next.js, `/events` | Reserved; Compose | Not verified |
-| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3005 → 3005 | `livarava-accounts`, Next.js, `basePath` none | Allocation verified on `livarava-develop`, 2026-12-18; Compose and Makefile agree | Not verified in this audit |
+| `livarava-develop` | TCP | `127.0.0.1` | 3005 → 3005 | `livarava-accounts`, Next.js, `basePath` none | SEC.5.3 Compose/Makefile allocation; handoff reported replacement started on loopback, 2026-12-18 | Current runtime not reverified; HTTP and authentication regression checks were pending in the handoff |
 | `livarava-develop` | TCP | Unverified | 3006 → unknown | Quiz | Retained from the prior registry; no current project config/checkout found | Not verified |
 | `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3007 → 3007 | `livarava-sites`, Next.js, `/sites` | Reserved; Compose and Makefile | Not verified |
 | `livarava-develop` | TCP | Unverified | 3008 → unknown | Gift | Retained from the prior registry; no current project config/checkout found | Not verified |
 | `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3009 → 3009 | `livarava-finance`, Next.js, `/finance` | Reserved; Compose and Makefile | Not verified |
 | `livarava-develop` | TCP | Unverified | 3010 → unknown | Technology | Retained from the prior registry; no current project config/checkout found | Not verified |
 | `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3011 → 3011 | `livarava-mail`, Next.js, `/mail` | Reserved; Compose and Makefile | Not verified |
-| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3012 → 3012 | Existing `livarava-sparks` container, Next.js, `/sparks` | Allocation verified on `livarava-develop`, 2026-12-18; Compose, Dockerfile, and README agree | Prior report at 2026-12-18 02:12 recorded port occupied by container `sparks`; not rechecked in this audit |
-| `livarava-develop` | TCP | `127.0.0.1` preferred; not configured yet | 3013 → 3012 | `livarava-sparks` additional development host port, `/sparks` | Reserved for Sparks by user on 2026-12-18; `ss` and `docker ps` check on 2026-12-18 found no listener or Docker publication; Compose mapping not yet made | Observed free in that check; point-in-time only |
+| `livarava-develop` | TCP | Docker wildcard (host IP omitted) | 3012 → 3012 | Legacy `livarava-sparks` container publication | Prior user-provided `docker ps` snapshot showed this mapping; current Compose config has moved to 3013 | May remain occupied/exposed until the old container is recreated; current runtime not verified |
+| `livarava-develop` | TCP | `127.0.0.1` | 3013 → 3013 | `livarava-sparks`, Next.js, `/sparks` | Current Compose, Dockerfile, and README agree; registry allocation verified 2026-12-18 | Current runtime publication not verified; earlier free-port snapshot preceded this config change |
 | `livarava-develop` (if deployed here) | TCP | Docker wildcard (host IP omitted) | 3200 → 3200 | `livarava-framework` | Reserved; Compose. Historical inventory also listed `livarava-framework-1` on 3200, but that checkout was absent during this audit | Not verified; duplicate may still exist outside available workspace |
 | `livarava-develop` (if deployed here) | TCP | Docker wildcard (host IP omitted) | 4200 → 4200 | `livarava-web`, Ember dev server | Reserved; Compose | Not verified |
 | `livarava-develop` (if deployed here) | TCP | Docker wildcard (host IP omitted) | 7020 → 7020 | `livarava-web`, auxiliary configured port | Reserved; Compose | Not verified |
@@ -52,12 +53,13 @@ reservations**, not confirmed services. Verify ownership and configuration
 before reusing them. Other project port inventories are point-in-time reports;
 this file remains authoritative.
 
-Port 3013 is reserved for a separate Sparks development access on the host;
-the existing container port remains 3012. A read-only check on 2026-12-18
-found no TCP listener on 3013 and no Docker publication for it. This is a
-point-in-time observation, not a future availability guarantee. The reservation
-does not update `livarava-sparks` Compose, Makefile, or Next.js configuration;
-recheck the port before configuring or starting that additional instance.
+Sparks is now configured on host and container TCP 3013, with Docker publishing
+only on `127.0.0.1`. The earlier `ss`/`docker ps` check found 3013 free before
+this configuration was updated; it is not evidence that the new mapping is
+currently running. The earlier user-provided `docker ps` output showed the old
+`sparks` container published on wildcard TCP 3012. Confirm its current state
+before considering 3012 available or assuming the loopback restriction is
+active.
 
 ## Backend routing and possible conflicts
 
@@ -117,11 +119,11 @@ SSH forwarding destination as a port listener.
 - Public SSH access remains available and must not be blocked by port or
   firewall work.
 - Application ports are intended for internal access. Loopback-only host
-  publication is preferred when a local reverse proxy is the sole entry point.
-  Current Compose mappings omit a host bind address, which configures wildcard
-  publication; this audit could not confirm actual reachability or firewall
-  filtering. Do not describe those services as secured/internal solely from
-  intent.
+  publication is the standard; most current Compose mappings omit a host bind
+  address and therefore configure wildcard publication. Accounts and Sparks
+  are currently configured loopback-only. Actual reachability and firewall
+  filtering were not verified. Do not describe services as secured/internal
+  solely from intent.
 - Native internal Nginx is planned. UFW configuration is in progress. Until
   both are verified, preserve the current required access paths and treat
   wildcard app publications as potentially externally reachable.

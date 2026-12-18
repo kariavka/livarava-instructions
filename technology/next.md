@@ -6,23 +6,25 @@ applyTo: "**/next.config.js, **/next.config.mjs, **/next.config.ts, **/jsconfig.
 # Next.js Guidelines
 
 - Target the Next version recorded in the frontend instructions baseline, and keep `eslint-config-next` on the same major.
-- Every project runs behind the local nginx front end, so read the ports instructions before touching ports, `basePath` or dev origins.
+- Read the Docker development deployment standard and the port registry before touching a dev port or `basePath`. Do not assume that an internal Nginx development route exists; use loopback access or an approved SSH tunnel unless a route is confirmed in the registry.
 
-## Dev server must be reachable through local.livarava.com
+## Development origins and HMR
 
-- Every project needs `allowedDevOrigins` in `next.config.js`. The browser's origin is `local.livarava.com` while the dev server listens on a container port, so from Next 16 on, dev resources are cross-origin and blocked by default. Hot reload then dies while the pages still render, which makes it easy to miss:
+- Bind the Next.js process to `0.0.0.0` inside its container; publish the container port only on host loopback according to `docker.md`. The browser may access the app directly at `127.0.0.1`, through an SSH tunnel, or through a configured internal Nginx route.
+- Add `allowedDevOrigins` only for non-loopback development hostnames that the browser actually uses. Loopback origins such as `localhost` and `127.0.0.1` are allowed by default. If an internal Nginx route is used, configure the hostname that the browser sends and verify the forwarded `Host` header; do not list a production hostname.
+- From Next 16 on, cross-origin dev resources are blocked by default. Hot reload may fail while pages still render:
 
 ```
 ⚠ Blocked cross-origin request to Next.js dev resource /_next/hmr from "local.livarava.com".
 ```
 
-- The fix is one line, and the value must match the `Host` header nginx forwards for that project (see the ports instructions - it is not always `local.livarava.com`):
+- When a configured development hostname is needed, the value must match the browser origin/host allowed by Next and the `Host` header forwarded by Nginx:
 
 ```js
 allowedDevOrigins: ['local.livarava.com'],
 ```
 
-- List dev hosts only. `allowedDevOrigins` applies exclusively to `next dev`: it guards dev-only resources such as `/_next/hmr`, which do not exist in a `next build` + `next start` deployment, so the check never runs in production. Adding a production hostname like `www.livarava.com` is a dead entry. `localhost` and `127.0.0.1` are allowed by default and do not need listing either.
+- List only development hosts. `allowedDevOrigins` applies exclusively to `next dev` and guards dev-only resources such as `/_next/hmr`. Adding a production hostname like `www.livarava.com` is a dead entry.
 - After adding it, restart the dev server and confirm the warning is gone from the container log. A `GET / 200` line is not proof: pages serve fine while HMR is broken.
 - Treat a missing `allowedDevOrigins` as a bug in any project upgraded to Next 16, and check it as part of the upgrade rather than waiting for someone to notice that saving a file no longer refreshes the page.
 
