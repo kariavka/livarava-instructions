@@ -11,7 +11,7 @@ applyTo: "**/Makefile, **/*.mk"
 - `make build` builds the service image with the normal build cache; it does not start or recreate a service. `make run` starts/converges it with `docker compose up -d` and does not implicitly build or force recreation. A changed image or Compose configuration may cause Compose to recreate the container.
 - `make down` stops only the primary service using `docker compose stop`; it preserves the container, volumes, dependencies and build cache. `make restart` uses `docker compose restart` for the existing container; use `make run` to apply changed config/image. `make logs` follows the service with a bounded initial tail. `make shell` uses `docker compose exec` and must report how to start the service when it is stopped; it never creates a container.
 - `make clean` is explicitly invoked, project-scoped container cleanup only. It must not remove named volumes, application data stored in volumes, images, build cache, dependencies, or shared Docker resources. Removing a container also deletes data in its writable layer; require separate operator authorization for that operation. Never use `docker compose down -v`, `docker system prune`, or volume/image pruning in routine lifecycle targets.
-- The canonical Compose project identity is a stable top-level `name` (or stable `COMPOSE_PROJECT_NAME`), not a fixed `container_name`. Use a unique project identity for simultaneous worktrees and stable service names. See the lifecycle example below.
+- The canonical Compose project identity is the repository name, set as a stable top-level `name` (or stable `COMPOSE_PROJECT_NAME`). For a single-instance project, the primary container name is also the repository name; additional single-instance containers use `<project>-<service>`. Such fixed names prevent scaling and must be unique on the Docker host. Changing only `COMPOSE_PROJECT_NAME` does not rename a fixed container. Check both names before running another checkout. See the lifecycle example below.
 - When dependencies or the package manager change, update the Makefile commands so they use the same package manager as the lockfile (for example `yarn`, `npm`, or `pnpm`).
 - Keep the run/dev target consistent with the project's dev port and the Docker compose service name.
 - Every project must expose its tooling as targets, not as advice. Node is not installed on the dev host, so without these targets every session reinvents long `docker compose run` incantations - which is exactly what this rule exists to prevent. Required in addition to the targets above:
@@ -33,7 +33,7 @@ build cache are retained.
 .PHONY: run up down restart logs shell build clean
 
 SERVICE ?= sparks
-COMPOSE_PROJECT_NAME ?= livarava-sparks-dev
+COMPOSE_PROJECT_NAME ?= livarava-sparks
 UP_FLAGS ?=
 CONFIRM_CLEAN ?=
 export COMPOSE_PROJECT_NAME
@@ -72,6 +72,12 @@ The confirmation variable prevents accidental cleanup; setting it is not a
 substitute for the required operator authorization. If a repository's
 dependencies are already managed independently, `make run UP_FLAGS=--no-deps`
 may be used; otherwise allow Compose to manage declared dependencies.
+
+For `livarava-sparks`, the stable Compose project and primary container are both
+`livarava-sparks`, while the service remains `sparks`. Its successful `make run`
+handoff replaced the generated `livarava-sparks-sparks-1` name with
+`livarava-sparks`; this confirms that naming transition, not container-ID reuse
+across the lifecycle checklist below.
 
 ## One-off project tools
 

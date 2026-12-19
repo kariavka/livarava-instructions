@@ -6,7 +6,7 @@ applyTo: "**/next.config.js, **/next.config.mjs, **/next.config.ts, **/jsconfig.
 # Next.js Guidelines
 
 - Target the Next version recorded in the frontend instructions baseline, and keep `eslint-config-next` on the same major.
-- Read the Docker development deployment standard and the port registry before touching a dev port or `basePath`. Do not assume that an internal Nginx development route exists; use loopback access or an approved SSH tunnel unless a route is confirmed in the registry.
+- Read the Docker development deployment/connectivity standard and the port registry before touching a dev port, Backend origin or `basePath`. Container-side Backend calls use the shared `local.livarava.com` origin and preserve the API path; the `extra_hosts` mapping does not configure browser DNS. See `docker.md` for the canonical route and browser/SSH access distinction. Do not assume a browser route exists unless it has been confirmed.
 
 ## Development origins and HMR
 

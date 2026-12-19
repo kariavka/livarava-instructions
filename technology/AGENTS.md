@@ -6,6 +6,20 @@ files for the work being performed; each file declares its scope in its front
 matter. Update the canonical files in the directory for their instruction
 level. All files in `technology/` govern software development.
 
+Use the [Technology](README.md) and [Strategy](../strategy/README.md) indexes
+as lookup aids when the relevant document is unclear. If the task identifies a
+document, open it directly. Read only rules applicable to the task, reusing
+relevant rules already read in the current session. Choose the smallest
+meaningful verification for the change. Docker, Make, full builds, packaging
+and release procedures apply when the change or its verification requires
+them.
+
+For agent workflow guidance, see [`agent-workflow.md`](agent-workflow.md) and
+the inactive
+[`agent-workflow-rollout-template.md`](agent-workflow-rollout-template.md).
+The proposed branch policy remains inactive until the Developer approves the
+canon. Commit-message formatting is governed by [`commit.md`](commit.md).
+
 Writing a report into any `reports/` directory, or updating a `reports/README.md`
 index, is governed by `technology/reports.md`. Read it before creating or
 renaming a report file: report names carry a UTC creation timestamp and are not

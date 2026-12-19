@@ -5,19 +5,20 @@ in the root `VERSION`; see `versioning.md`.
 
 ## Unreleased
 
+- Updated the draft agent workflow canon and task guidance with aligned
+  feature, hotfix and release branch rules, Developer-owned Git operations,
+  selective recovery, and inactive entry-point rollout templates pending
+  approval.
 - Finalized the development port registry with the Sparks allocation, explicit
   reservation/runtime evidence, application and infrastructure port
   separation, backend and Redis conflict notes, access/security status, and an
   update procedure.
-- Reserved host TCP 3013 for a separate `livarava-sparks` development instance,
-  now configured as a loopback-only host/container port; the prior 3012 runtime
-  publication may remain until the old container is recreated.
-- Established one frontend development deployment standard, with a canonical
-  Compose/Dockerfile/Makefile/README pattern, a project compliance matrix, and
-  per-project migration actions.
-- Defined a persistent Docker Compose lifecycle with seven Makefile targets,
-  stable project identity, guarded cleanup, legacy-container cutover guidance,
-  and a container-ID verification checklist.
+- Consolidated the frontend deployment and Docker lifecycle standards with
+  persistent Compose services, seven Make targets, stable naming, guarded
+  cleanup, a nine-project compliance matrix, migration/verification guidance,
+  and the canonical container-to-Backend host-gateway route. Updated the port
+  registry with Sparks' active loopback allocation on 3013, the former 3012
+  listener status, and current Nginx/Backend runtime evidence.
 
 - Added the evidence-based “Best Implementation Wins” principle, shared
   component lifecycle, design governance, cross-product comparison and
