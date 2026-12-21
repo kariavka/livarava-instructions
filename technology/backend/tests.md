@@ -5,7 +5,7 @@ applyTo: "**/tests/test_*.py"
 ---
 # Python test suites
 
-Read `tests.md` first; it carries the rules that hold in every
+Read `../tests.md` first; it carries the rules that hold in every
 language, including the test-first workflow and what has to be covered. This
 file adds what is specific to Python suites, `tests/test_*.py`.
 
@@ -245,3 +245,29 @@ noise.
 
 An offline suite touches no network, no graph and no Redis. A dependency it
 cannot avoid is replaced by a stub defined in the file.
+
+## 6) Shared API integration target
+
+Backend HTTP API suites use the existing development API by default. In this
+repository, `tests/__init__.py` is the canonical client configuration: API
+requests go through `get_api_url()` and `get_headers()`, with the base URL
+`http://localhost:5001/api/v2/`. Do not duplicate that base URL in a suite or
+start another API instance for tests.
+
+Before running an API suite, make a read-only GET request to
+`http://localhost:5001/api/v2/` and confirm the API responds. Run only the
+named suites using the command at the top of this file. API suites may also
+create fixtures through the configured graph connection; the existing API and
+its configured datastore must both be available. They remove their fixtures
+at teardown, and a suite whose setup fails before fixture creation must say so.
+
+The execution sandbox may deny access to host loopback services even when the
+development API and datastore are listening on the confirmed host. In that
+case, request authorization to run the same native test command outside the
+sandbox. Do not work around the restriction by starting services, containers,
+tunnels, alternate databases or API instances, or by changing infrastructure.
+
+A suite that deliberately uses Flask's in-process test client to test a
+self-contained adapter or protocol contract is not an external API suite; keep
+its local routes and assertions in-process. Do not redirect such a suite merely
+because its path begins with `/api/v2/`.

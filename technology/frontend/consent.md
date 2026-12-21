@@ -7,7 +7,7 @@ applyTo: "**/lib/Consent.js, **/components/consent/**, **/styles/consent.scss, *
 # LivaRava Consent Rules
 
 Consent manages **permission** for the optional processing that
-`privacy.md` defines, and hands storage to the `Cookie` component
+`../privacy.md` defines, and hands storage to the `Cookie` component
 of `cookie.md`. It decides; `Cookie` persists and cleans up.
 
 LivaRava operates **its own first-party consent implementation**. Do not add an
@@ -124,7 +124,7 @@ require their own signal as well.
 - **Microsoft Clarity:** the tag records sessions, so it is not loaded at all
   before `statistics`, and its own consent call is sent on grant.
 - Any further vendor: see question 6 of section 8 in
-  `privacy.md`.
+  `../privacy.md`.
 
 ### Google advertising and certification
 

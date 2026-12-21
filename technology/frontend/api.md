@@ -11,8 +11,8 @@ server side.
 
 The backend JSON:API contract served by the `livarava` monolith under
 `/api/v2/` lives elsewhere: resource type, attribute and error-code casing is
-in `conventions.md` (section 4), authorization (Security Actions) in
-`conventions.md` (section 6), and the per-surface contracts
+in `../backend/conventions.md` (section 4), authorization (Security Actions) in
+`../backend/conventions.md` (section 6), and the per-surface contracts
 are checked into `docs/api/v02/` of the `livarava` repository, indexed by
 `docs/api/v02/readme.md`: `paging.md`, `bridge.md`, `calendar.md`, `chat.md`,
 `sparks.md`.

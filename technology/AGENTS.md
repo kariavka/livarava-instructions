@@ -14,9 +14,8 @@ meaningful verification for the change. Docker, Make, full builds, packaging
 and release procedures apply when the change or its verification requires
 them.
 
-For agent workflow guidance, see [`agent-workflow.md`](agent-workflow.md) and
-the inactive
-[`agent-workflow-rollout-template.md`](agent-workflow-rollout-template.md).
+For agent workflow guidance, see [`agent-workflow.md`](agent-workflow.md); its
+rollout blocks in the entry points are inactive.
 The proposed branch policy remains inactive until the Developer approves the
 canon. Commit-message formatting is governed by [`commit.md`](commit.md).
 

@@ -5,7 +5,7 @@ applyTo: "**/package.json, **/yarn.lock, **/package-lock.json, **/pnpm-lock.yaml
 ---
 # Frontend Package Updates
 
-Related instructions: `next.md` for `next.config.js`, module aliases and dev origins; `ports.md` for port allocations and `basePath`; `docker.md` for frontend deployment and the canonical container-to-Backend path (including the distinction between container host-gateway mapping and browser DNS/SSH); `makefile.md` for lifecycle and tooling commands.
+Related instructions: `next.md` for `next.config.js`, module aliases and dev origins; `../ports.md` for port allocations and `basePath`; `../docker.md` for frontend deployment and the canonical container-to-Backend path (including the distinction between container host-gateway mapping and browser DNS/SSH); `../makefile.md` for lifecycle and tooling commands.
 
 - If dependencies in `package.json` can be safely updated to the latest versions, do it. Do not leave them outdated by default.
 - Use the project's own package manager (detect it from the lockfile: `yarn.lock` → yarn, `package-lock.json` → npm, `pnpm-lock.yaml` → pnpm). Never mix managers and always keep the lockfile in sync with `package.json`.

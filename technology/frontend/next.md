@@ -6,11 +6,11 @@ applyTo: "**/next.config.js, **/next.config.mjs, **/next.config.ts, **/jsconfig.
 # Next.js Guidelines
 
 - Target the Next version recorded in the frontend instructions baseline, and keep `eslint-config-next` on the same major.
-- Read the Docker development deployment/connectivity standard and the port registry before touching a dev port, Backend origin or `basePath`. Container-side Backend calls use the shared `local.livarava.com` origin and preserve the API path; the `extra_hosts` mapping does not configure browser DNS. See `docker.md` for the canonical route and browser/SSH access distinction. Do not assume a browser route exists unless it has been confirmed.
+- Read the Docker development deployment/connectivity standard and the port registry before touching a dev port, Backend origin or `basePath`. Container-side Backend calls use the shared `local.livarava.com` origin and preserve the API path; the `extra_hosts` mapping does not configure browser DNS. See `../docker.md` for the canonical route and browser/SSH access distinction. Do not assume a browser route exists unless it has been confirmed.
 
 ## Development origins and HMR
 
-- Bind the Next.js process to `0.0.0.0` inside its container; publish the container port only on host loopback according to `docker.md`. The browser may access the app directly at `127.0.0.1`, through an SSH tunnel, or through a configured internal Nginx route.
+- Bind the Next.js process to `0.0.0.0` inside its container; publish the container port only on host loopback according to `../docker.md`. The browser may access the app directly at `127.0.0.1`, through an SSH tunnel, or through a configured internal Nginx route.
 - Add `allowedDevOrigins` only for non-loopback development hostnames that the browser actually uses. Loopback origins such as `localhost` and `127.0.0.1` are allowed by default. If an internal Nginx route is used, configure the hostname that the browser sends and verify the forwarded `Host` header; do not list a production hostname.
 - From Next 16 on, cross-origin dev resources are blocked by default. Hot reload may fail while pages still render:
 

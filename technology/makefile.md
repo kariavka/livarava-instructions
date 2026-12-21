@@ -5,7 +5,7 @@ applyTo: "**/Makefile, **/*.mk"
 ---
 # Makefile Guidelines
 
-- For Docker-based repositories, implement the seven lifecycle targets below: `run`, `down`, `restart`, `logs`, `shell`, `build`, and `clean`. `shell` is mandatory when the project has a persistent Docker development service. `up` may remain as a compatibility alias for `run`; it must have identical semantics. Keep other project tasks such as `lint`, `test`, `build-app`, `update`, `release`, and `refresh` separate.
+- For Docker-based repositories, implement the seven lifecycle targets (recipes in `frontend/makefile.md`): `run`, `down`, `restart`, `logs`, `shell`, `build`, and `clean`. `shell` is mandatory when the project has a persistent Docker development service. `up` may remain as a compatibility alias for `run`; it must have identical semantics. Keep other project tasks such as `lint`, `test`, `build-app`, `update`, `release`, and `refresh` separate.
 - Follow `docker.md` for the authoritative container lifecycle and security requirements, and `ports.md` for the project's allocation. A persistent development server uses Compose `up`; reserve `docker compose run --rm` for intentionally one-off commands.
 - Use one stable Compose project identity and a repository-specific service variable. With unchanged configuration and image, repeated `make run` and stop/start must reuse the same primary container. Dependencies retain their separately declared lifecycle. Do not add `--no-deps` unless required dependencies are already managed separately.
 - `make build` builds the service image with the normal build cache; it does not start or recreate a service. `make run` starts/converges it with `docker compose up -d` and does not implicitly build or force recreation. A changed image or Compose configuration may cause Compose to recreate the container.
@@ -19,65 +19,8 @@ applyTo: "**/Makefile, **/*.mk"
   - `test` - run the project's test suite inside the container.
   - `build-app` - run the production build inside the container (distinct from `build`, which builds the image).
   - `update` - upgrade dependencies, then lint, test and build, inside the container.
-## Docker lifecycle recipes
 
-Use the registered service name and port from `ports.md`. Set a stable,
-repository-specific project identity in Compose as described in `docker.md`.
-`UP_FLAGS` should normally be empty; set it to `--no-deps` only when required
-dependencies are managed separately. `clean` is deliberately guarded: the
-operator must separately authorize removal of the primary container, and must
-understand that its writable layer is discarded. Named volumes, image and
-build cache are retained.
-
-```makefile
-.PHONY: run up down restart logs shell build clean
-
-SERVICE ?= sparks
-COMPOSE_PROJECT_NAME ?= livarava-sparks
-UP_FLAGS ?=
-CONFIRM_CLEAN ?=
-export COMPOSE_PROJECT_NAME
-
-run:
-	docker compose up -d $(UP_FLAGS) "$(SERVICE)"
-
-# Compatibility alias; keep the same persistent-service semantics as run.
-up: run
-
-down:
-	docker compose stop "$(SERVICE)"
-
-restart:
-	docker compose restart "$(SERVICE)"
-
-logs:
-	docker compose logs --tail=100 -f "$(SERVICE)"
-
-shell:
-	@if ! docker compose ps --status running --services | grep -Fxq "$(SERVICE)"; then \
-		echo "Service $(SERVICE) is stopped; start it with make run." >&2; \
-		exit 1; \
-	fi
-	docker compose exec "$(SERVICE)" sh
-
-build:
-	docker compose build "$(SERVICE)"
-
-clean:
-	@test "$(CONFIRM_CLEAN)" = "$(SERVICE)" || { echo "Container removal requires separate operator approval; rerun with CONFIRM_CLEAN=$(SERVICE) after approval." >&2; exit 1; }
-	docker compose rm --force --stop "$(SERVICE)"
-```
-
-The confirmation variable prevents accidental cleanup; setting it is not a
-substitute for the required operator authorization. If a repository's
-dependencies are already managed independently, `make run UP_FLAGS=--no-deps`
-may be used; otherwise allow Compose to manage declared dependencies.
-
-For `livarava-sparks`, the stable Compose project and primary container are both
-`livarava-sparks`, while the service remains `sparks`. Its successful `make run`
-handoff replaced the generated `livarava-sparks-sparks-1` name with
-`livarava-sparks`; this confirms that naming transition, not container-ID reuse
-across the lifecycle checklist below.
+Docker lifecycle recipes: [`frontend/makefile.md`](./frontend/makefile.md).
 
 ## One-off project tools
 

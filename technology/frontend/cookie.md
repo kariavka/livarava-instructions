@@ -9,7 +9,7 @@ applyTo: "**/lib/Cookie.js, **/lib/Storage.js, **/lib/Consent.js, **/components/
 Cookie enforces **browser storage**. It asks `Consent`
 (`consent.md`) whether an optional category is granted and refuses
 the write when it is not; which purposes exist at all is decided by
-`privacy.md`.
+`../privacy.md`.
 
 Cookie never shows UI, never decides lawfulness, and never asks the visitor
 anything.

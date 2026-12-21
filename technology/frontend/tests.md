@@ -5,7 +5,7 @@ applyTo: "**/tests/*.test.mjs, **/components/**/*.js, **/lib/**/*.js"
 ---
 # Frontend test suites
 
-Read `tests.md` first; it carries the rules that hold in every
+Read `../tests.md` first; it carries the rules that hold in every
 language, including the test-first workflow and what has to be covered. This
 file adds what is specific to the ESM suites of the frontends.
 
@@ -18,6 +18,15 @@ make test    # on this host, which runs it in the container
 
 Node is not installed on this host, so a suite is run through the project's
 `make` target rather than directly.
+
+## Test isolation from the Backend
+
+Automated frontend tests use mocks or isolated test data. A frontend suite
+never creates, modifies or deletes a real Backend resource, and never depends
+on one that already exists. Cover API behaviour by stubbing `lib/Api.js` or the
+`fetch` boundary with fixtures shaped like the JSON:API contract. Real Backend
+behaviour is covered by the Backend API suites in `../backend/tests.md` and by
+explicitly labelled runtime checks, not by a frontend suite.
 
 ## 1) Location and file naming
 

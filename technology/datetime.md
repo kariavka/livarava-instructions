@@ -10,9 +10,9 @@ the **wall clock** somebody reads it as. Nearly every timezone defect in these
 projects comes from one being used where the other was meant. These rules fix
 which is which, in one place per project.
 
-Related instructions: `conventions.md` for field naming (`*_at`, `*_date` and
-the Neo4j `Abstract` timestamp family), `api.md` for the JSON:API contract,
-`tests-frontend.md` for the suite that holds these rules.
+Related instructions: `backend/conventions.md` for field naming (`*_at`, `*_date` and
+the Neo4j `Abstract` timestamp family), `frontend/api.md` for the JSON:API contract,
+`frontend/tests.md` for the suite that holds these rules.
 
 ## 1) The display timezone is global, resolved once
 
@@ -94,67 +94,4 @@ screen that prints a date the API sent goes through it:
 
 ## 4) What the API owes the frontend
 
-- Serialize every timestamp in one shape, with an offset: `created`, `updated`
-  and `modified` included. Mixing `...Z` with `+00:00` in one collection and
-  dropping the offset entirely on neighbouring fields - as `started` and
-  `finished` do today - pushes the decision onto every client, and each client
-  then gets it differently wrong.
-- Keep a date-only field date-only. A day is not midnight in a zone.
-- Store and return UTC. Where a value is genuinely a wall clock in a place -
-  an event's local start time - serve it next to the `timezone` it belongs to,
-  and say so in the field's documentation, because the client cannot tell the
-  two apart from the string.
-
-## 5) Crossing to a date-only control
-
-A `<input type='date'>`, a calendar or a range picker speaks plain `Date`
-objects and reads them through the **browser's** calendar fields, which are
-not the configured timezone. Carry a day across that boundary deliberately:
-the configured timezone decides which day "today" is, the control then shows
-and returns that same day. Two helpers in `lib/DateTime.js` own it
-(`toPickerDate`, `toCalendarDate`); formatting a picker's `Date` with a zone
-is what silently shifts a filter by one day.
-
-## 6) Showing the zone
-
-Where a screen prints an absolute time in a tooltip or a read-only field, name
-the zone with it - `2026-12-11 14:00:00 (EET)`. It costs one format token and
-it ends the question of which zone the reader is looking at. A relative time
-(`2 hours ago`) is zone-independent and needs nothing.
-
-That difference is also the first diagnostic for a report of a wrong time: if
-the relative text is right and only the absolute one is off, the display zone
-is wrong; if both are off, the instant itself was parsed or stored wrong.
-
-## 7) Server rendering
-
-Server-side rendering has no user and no browser, so it renders in
-`Config.DEFAULT_TIMEZONE`. Where a page prints an absolute date during SSR,
-render it behind a client-ready guard, as `livarava-business` does on the
-integrations page, or the server's text and the client's will differ and React
-will report a hydration mismatch.
-
-## 8) Tests
-
-The rules above are decisions, so they are covered by a suite and not by
-inspection. A timezone suite controls its own inputs - it passes the detected
-zone in rather than reading the host's - and restores the global zone after
-each case, or it changes the result of every suite that runs after it. Cover
-both a zone ahead of UTC and one behind it, and both sides of a DST boundary:
-a fixed offset standing in for a zone is the defect these tests exist to
-catch.
-
-## 9) Reference implementation
-
-`livarava-business` `lib/DateTime.js`, with `tests/DateTime.test.mjs`
-(2026-12-11): the resolution order of section 1, `parseApiDateTime` of
-section 2, the picker helpers of section 5, 30 tests. Copy it into a project
-rather than writing a second one, and keep `Config.DEFAULT_TIMEZONE` as the
-only knob.
-
-`livarava-www` carries two older, narrower modules that predate this file and
-still work: `lib/UserDateTime.js` formats with `Intl` from `me` passed in per
-call site, and `lib/ZonedTime.js` reads an event's own `timezone` for values
-that are genuinely wall clocks. When `www` adopts the module above, fold the
-first into it; the second stays, because an event's local time is the
-deliberate local case of section 1.
+Moved to [`backend/datetime.md`](./backend/datetime.md). Sections 1 and 5-9 (display timezone, date-only controls, zone display, server rendering, tests, reference implementation) are in [`frontend/datetime.md`](./frontend/datetime.md).

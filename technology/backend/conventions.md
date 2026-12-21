@@ -50,7 +50,7 @@ apply relationship-map rules to models that do not define relationship maps.
   - Examples: `start_date`, `end_date`, `birth_date`.
 - Legacy names like `startdate`, `enddate`, `dateofbirth` are deprecated for
   new code.
-- Naming a timestamp is not the same as serializing it. `datetime.md` owns what
+- Naming a timestamp is not the same as serializing it. `../datetime.md` owns what
   a field's value has to look like on the wire - one shape, with an offset -
   and how a client is allowed to read it.
 - Exception, the Neo4j `Abstract` timestamp family. `Abstract` defines the bare

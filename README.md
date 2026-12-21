@@ -5,7 +5,8 @@ Canonical repository: `/home/smart/livarava-instructions/`.
 ## Instruction levels
 
 - [`technology/`](./technology/README.md) contains instructions for software
-  development. Every instruction in this directory belongs to the **Technology**
+  development, with shared files at the top and `backend/` and `frontend/`
+  subdirectories for stack-specific files. Every instruction in this directory belongs to the **Technology**
   level and governs implementation, engineering practices, and technical
   documentation.
 - [`strategy/`](./strategy/README.md) is the home for
@@ -36,11 +37,11 @@ remote user settings and project workspace settings from
 
 `/home/smart/instructions` is a compatibility symlink to this repository root;
 `/home/smart/.vscode-server/data/User/prompts` points to that symlink. The
-`/home/smart/.codex/AGENTS.md` symlink targets
-`technology/AGENTS.md`.
+`/home/smart/.codex/AGENTS.md` symlink targets the root
+[`AGENTS.md`](./AGENTS.md); `technology/AGENTS.md` is not loaded by Codex automatically.
 
 ## Instruction set version
 
 A single version applies to all instruction levels. It is stored in
 [`VERSION`](./VERSION), with release history in [`CHANGELOG.md`](./CHANGELOG.md).
-Follow [`versioning.md`](./versioning.md) when preparing releases.
+Follow [`technology/versioning.md`](./technology/versioning.md) when preparing releases.
