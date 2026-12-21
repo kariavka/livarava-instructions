@@ -78,18 +78,16 @@ seven lifecycle targets above.
 | `make run` | Local | Production | Production |
 | `make dev` | Local | Development | Development |
 | `next build` | Production build | Production | Production |
-| `make build` | Production build | Production | Production |
+| `make build-app` | Production build | Production | Production |
 | Vercel Build | Production build | Production | Production |
 
 - **Production**: API `https://www.livarava.com/api/v2/`, Accounts `https://id.livarava.com`.
 - **Development**: API `https://local.livarava.com/api/v2/`, Accounts `https://local.id.livarava.com`. The Accounts hostname is **pending verification**: the active Nginx configuration (`/etc/nginx/sites-enabled/local.livarava.com`, read 2026-12-21) defines only `server_name local.livarava.com`, so `local.id.livarava.com` is a candidate, not a confirmed route. Update this line once the hostname is confirmed or replaced.
 
-**Naming note (open decision).** In the lifecycle above `make build` builds the
-service image and the production build is `build-app` (see `../makefile.md`);
-the table uses `make build` for the production build as the Developer
-specified. Until the Developer reconciles the two names, the production-build
-rules below apply to the target that runs the production build, and the image
-build must not bake development addresses into the image.
+`make build-app` runs the production build of the application in the
+container. `make build` stays the image build of the service (see the lifecycle
+above); it does not start a service and must not bake development addresses
+into the image.
 
 ### Requirements
 
@@ -104,7 +102,7 @@ build must not bake development addresses into the image.
    the mode of the running frontend and its actual API and Accounts addresses,
    read from the running container, not from the Makefile defaults.
 3. **Explicit opt-in.** Development addresses activate only through
-   `make dev`. `next build`, `make build` and Vercel Build always use the
+   `make dev`. `next build`, `make build-app` and Vercel Build always use the
    production addresses, including right after `make dev`: the frontend
    configuration honors the development mode only when `NODE_ENV` is not
    `production`.
@@ -117,7 +115,8 @@ Acceptance criteria, each recorded with its result:
 
 1. `make run` and `make dev` start the local frontend and switch the environment; `make status` confirms the actual addresses in each mode.
 2. In both modes the API responds, sign-in and the callback return work, and Site ID is the same.
-3. After `make dev`, a direct `next build` and `make build` use the production addresses in the built client configuration, and the build guard rejects development addresses.
+3. After `make dev`, a direct `next build` and `make build-app` use the production addresses in the built client configuration, and the build guard rejects development addresses.
+   - Scenario: run `make dev`, then `make build-app`, and confirm that the client configuration of the build uses the production API and Accounts addresses. The same requirement holds for a direct `next build` and for Vercel Build.
 4. For Vercel, the Build Command, environment variables and build result are verified. When the environment is unavailable, the result is **pending verification**.
 
 ### Rollout

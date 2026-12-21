@@ -32,7 +32,7 @@ allowedDevOrigins: ['local.livarava.com'],
 
 The mode table is in [`makefile.md`](./makefile.md#frontend-runtime--production-build-standard).
 
-- `next build` always uses the production API (`https://www.livarava.com/api/v2/`) and Accounts (`https://id.livarava.com`) addresses, also in a container started by `make dev`. Development addresses apply only when `NODE_ENV` is not `production`.
+- `next build` (run in the container as `make build-app`) always uses the production API (`https://www.livarava.com/api/v2/`) and Accounts (`https://id.livarava.com`) addresses, also in a container started by `make dev`. Development addresses apply only when `NODE_ENV` is not `production`.
 - The build validates the client configuration (including `NEXT_PUBLIC_*` values) and exits non-zero when the API or Accounts address is a development one, such as `local.livarava.com` or `local.id.livarava.com`.
 - Vercel Build runs `next build` with production variables and needs no development value.
 
