@@ -45,6 +45,10 @@ under test, named:
   included — `lib/Api.js` and `components/mail/MailChatConfig.js` show it. A
   lowercase source file there is an outlier to rename, not a casing to mirror
   in a suite name.
+- A module in `lib/` is a PascalCase `.js` file, or a PascalCase `.mjs` file
+  where it must run directly under Node. The suite name takes the source
+  basename without its extension, so `lib/PostQuery.mjs` is tested by
+  `tests/PostQuery.test.mjs`.
 - The extension is `.mjs` and nothing else, so that the module format is
   explicit.
 

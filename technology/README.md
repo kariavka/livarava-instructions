@@ -43,7 +43,7 @@ verification terms), [`ports.md`](./ports.md), [`privacy.md`](./privacy.md),
 [`datetime.md`](./backend/datetime.md), [`assistant.md`](./backend/assistant.md).
 
 **Frontend ([`frontend/`](./frontend/)):** [`analytics.md`](./frontend/analytics.md),
-[`api.md`](./frontend/api.md), [`assistant.md`](./frontend/assistant.md),
+[`api.md`](./frontend/api.md), [`architecture.md`](./frontend/architecture.md) (finalized for acceptance, not in force), [`assistant.md`](./frontend/assistant.md),
 [`auth.md`](./frontend/auth.md), [`consent.md`](./frontend/consent.md),
 [`cookie.md`](./frontend/cookie.md), [`datetime.md`](./frontend/datetime.md),
 [`dependencies.md`](./frontend/dependencies.md), [`docker.md`](./frontend/docker.md),
