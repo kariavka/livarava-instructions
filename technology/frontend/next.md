@@ -28,6 +28,14 @@ allowedDevOrigins: ['local.livarava.com'],
 - After adding it, restart the dev server and confirm the warning is gone from the container log. A `GET / 200` line is not proof: pages serve fine while HMR is broken.
 - Treat a missing `allowedDevOrigins` as a bug in any project upgraded to Next 16, and check it as part of the upgrade rather than waiting for someone to notice that saving a file no longer refreshes the page.
 
+## Production build
+
+The mode table is in [`makefile.md`](./makefile.md#frontend-runtime--production-build-standard).
+
+- `next build` always uses the production API (`https://www.livarava.com/api/v2/`) and Accounts (`https://id.livarava.com`) addresses, also in a container started by `make dev`. Development addresses apply only when `NODE_ENV` is not `production`.
+- The build validates the client configuration (including `NEXT_PUBLIC_*` values) and exits non-zero when the API or Accounts address is a development one, such as `local.livarava.com` or `local.id.livarava.com`.
+- Vercel Build runs `next build` with production variables and needs no development value.
+
 ## Config options that changed
 
 - `images.domains` is gone. Use `images.remotePatterns` with an explicit protocol and hostname per entry:

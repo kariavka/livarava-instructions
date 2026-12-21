@@ -64,3 +64,66 @@ For `livarava-sparks`, the stable Compose project and primary container are both
 handoff replaced the generated `livarava-sparks-sparks-1` name with
 `livarava-sparks`; this confirms that naming transition, not container-ID reuse
 across the lifecycle checklist below.
+
+## Frontend Runtime & Production Build Standard
+
+Every LivaRava frontend runs and builds in one of the modes below. This section
+owns the mode table and the rollout order; [`next.md`](./next.md) owns the
+`next build` requirements, and [`docker.md`](./docker.md) owns how the settings
+reach the container. The persistent Compose service keeps the semantics of the
+seven lifecycle targets above.
+
+| Command | Frontend | API | Accounts |
+|---|---|---|---|
+| `make run` | Local | Production | Production |
+| `make dev` | Local | Development | Development |
+| `next build` | Production build | Production | Production |
+| `make build` | Production build | Production | Production |
+| Vercel Build | Production build | Production | Production |
+
+- **Production**: API `https://www.livarava.com/api/v2/`, Accounts `https://id.livarava.com`.
+- **Development**: API `https://local.livarava.com/api/v2/`, Accounts `https://local.id.livarava.com`. The Accounts hostname is **pending verification**: the active Nginx configuration (`/etc/nginx/sites-enabled/local.livarava.com`, read 2026-12-21) defines only `server_name local.livarava.com`, so `local.id.livarava.com` is a candidate, not a confirmed route. Update this line once the hostname is confirmed or replaced.
+
+**Naming note (open decision).** In the lifecycle above `make build` builds the
+service image and the production build is `build-app` (see `../makefile.md`);
+the table uses `make build` for the production build as the Developer
+specified. Until the Developer reconciles the two names, the production-build
+rules below apply to the target that runs the production build, and the image
+build must not bake development addresses into the image.
+
+### Requirements
+
+1. **Transport.** The mode and addresses travel as environment variables along
+   Makefile → the existing Compose service → frontend runtime. `make run` and
+   `make dev` use the same code and the same Compose service; switching modes
+   re-applies the environment (`docker compose up -d`, which recreates the
+   container only when its configuration changed) and never requires editing
+   `Config` by hand. `make run` keeps its current behavior.
+2. **Consistency.** Site ID is identical in both modes. The authentication
+   callback and return URL match the selected environment. `make status` reports
+   the mode of the running frontend and its actual API and Accounts addresses,
+   read from the running container, not from the Makefile defaults.
+3. **Explicit opt-in.** Development addresses activate only through
+   `make dev`. `next build`, `make build` and Vercel Build always use the
+   production addresses, including right after `make dev`: the frontend
+   configuration honors the development mode only when `NODE_ENV` is not
+   `production`.
+4. **Build guard.** A production build validates the client configuration and
+   fails when the API or Accounts address is a development one.
+
+### Pilot: LivaRava Sparks
+
+Acceptance criteria, each recorded with its result:
+
+1. `make run` and `make dev` start the local frontend and switch the environment; `make status` confirms the actual addresses in each mode.
+2. In both modes the API responds, sign-in and the callback return work, and Site ID is the same.
+3. After `make dev`, a direct `next build` and `make build` use the production addresses in the built client configuration, and the build guard rejects development addresses.
+4. For Vercel, the Build Command, environment variables and build result are verified. When the environment is unavailable, the result is **pending verification**.
+
+### Rollout
+
+After a successful pilot, bringing run and build into line with this standard is
+the **first step of the next update of every LivaRava frontend project**,
+before any other change in that update. Apply the standard, run the applicable
+checks, and for a project that already conforms, confirm it with those checks.
+Projects not otherwise being updated move at their next planned update.

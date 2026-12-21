@@ -80,6 +80,16 @@ through `extra_hosts`. Open the frontend at `http://127.0.0.1:3013/sparks/`.
 Do not add this command or a hostname override to shared SSH/host configuration
 without coordination.
 
+### Runtime mode configuration
+
+The mode and its API and Accounts addresses reach the frontend as environment
+variables set by the Makefile and passed through the existing Compose service
+(`environment:` with production defaults, for example
+`${LIVARAVA_ENV:-production}`). `make run` and `make dev` use the same service,
+image and command; only the environment differs, so the container identity and
+persistence rules below are unchanged. Compose never defaults to development
+addresses. See the mode table in [`makefile.md`](./makefile.md#frontend-runtime--production-build-standard).
+
 ### Frontend compliance audit and migration matrix
 
 The following matrix covers the nine requested frontend repositories. Compose
