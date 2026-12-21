@@ -163,6 +163,35 @@ Open decisions: whether to extend the setup to other repositories, and whether
 LivaRava CLI should manage this configuration. The second is a separate
 follow-up.
 
+### Agent Session Lifecycle
+
+This rule applies to Codex, Claude Code and GitHub Copilot.
+
+- After completing a logical block, or before starting an independent task,
+  recommend a fresh session when a fresh context would improve efficiency.
+  Signal it with exactly: **🔴 STOP — NEW SESSION RECOMMENDED**.
+- With the signal, give a short handoff: the task and branch, the completed
+  work, the relevant files, the actual verification results, the pending checks
+  or decisions, and the next action.
+- Continue an in-progress task in the current session while its context
+  remains useful.
+- The signal recommends a session transition only. It does not record
+  acceptance and does not close an outstanding check; Developer-Assisted
+  Verification and the acceptance sequence still apply.
+
+### Resource Allocation
+
+This rule applies to Codex, Claude Code and GitHub Copilot.
+
+- Follow the current development priorities.
+- Check for overlapping work before duplicating effort.
+- Use the minimum sufficient context, tooling and verification for the task.
+- Report concrete opportunities to reduce repeated work or resource use.
+- Choose models, agent versions and reasoning levels according to current
+  task needs.
+- Resource savings never remove a mandatory check or its evidence. Autonomous
+  Verification and Developer-Assisted Verification apply unchanged.
+
 ## 4. Commit cadence and size
 
 - Commit after each accepted logical change. A typical task may take 15–60
