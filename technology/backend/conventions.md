@@ -18,7 +18,9 @@ Applies to new and changed model fields in:
 - Neo4j models inheriting `Abstract` or `Neuron`;
 - relational models and schema fields backed by PostgreSQL or MySQL;
 - model fields exposed through APIs or serialization;
-- authorization of those models and their API resources (section 6).
+- authorization of those models and their API resources (section 6);
+- the approval of search and filters before a new model is implemented
+  (section 8).
 
 These rules govern field names, not every identifier in the codebase. Do not
 apply relationship-map rules to models that do not define relationship maps.
@@ -289,3 +291,26 @@ Consequences when changing authorization:
       justification and the CTO approval (section 6).
 - [ ] Controllers call `can()` and do not repeat its rules; lifecycle and
       invariants are in the model.
+- [ ] The model specification has an approved **Search & Filters** section
+      (section 8).
+
+## 8) Search and filters approval
+
+Before implementing a new Backend model, agree on and document whether it
+needs search and which filters it should support. Record any decision to omit
+search or specific filters in the model specification. Begin implementation
+only after these decisions are approved.
+
+There is no separate model specification template, so add this section to the
+specification of every new model:
+
+```text
+Search & Filters
+- Search:   <needed or not needed; if needed, which fields; if omitted, why>
+- Filters:  <supported filters; for each omitted filter, why>
+- Approval: <approver and date>
+```
+
+This rule covers only agreeing the requirements before implementation. API
+parameters, pagination rules and acceptance scenarios belong to the
+specification of the specific model.
