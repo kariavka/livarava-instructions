@@ -97,6 +97,9 @@ and `commit.md` apply unchanged.
 
 ### Autonomous Verification and Agent Permissions
 
+**AV.5 — Approved by CTO on 2026-12-21.** This section is approved. The
+overall canon status stays Draft — pending approval.
+
 Autonomous verification is the default. Developer-Assisted Verification above
 is the fallback for a mandatory check that is blocked.
 
