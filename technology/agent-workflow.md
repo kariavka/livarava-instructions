@@ -46,10 +46,54 @@ which commit to revert if a change causes a regression.
 | 1 | Developer | Check the current branch and `git status`; prepare a clean working tree for a new task. Preserve existing work before starting. |
 | 2 | Developer | Create or select a `feature/*`, `hotfix/*` or `release/*` branch and prepare a separate worktree when agents will work concurrently. |
 | 3 | Developer | Define the task with the header and `GIT RULES` in section 7. |
-| 4 | Agent | Work within the task scope. Run applicable build and test checks and report any checks that could not be completed. |
+| 4 | Agent | Work within the task scope. Run applicable build and test checks. Report any check that could not be completed and follow Developer-Assisted Verification below. |
 | 5 | Agent | Summarize the changes and verification results. Propose a commit message that follows `commit.md`. |
 | 6 | Developer | Review staged, unstaged and untracked changes as applicable. Check the proposed message against `commit.md`. |
 | 7 | Developer | Stage and commit accepted changes, or selectively revert the rejected task changes. |
+
+### Developer-Assisted Verification
+
+Use this procedure when a mandatory check cannot be executed by the agent
+because of an environment, permission or infrastructure limit. The Developer
+provides execution access; the agent keeps responsibility for diagnosis, fixes
+and verification.
+
+1. **Identify the blocker.** State the exact blocker and list every mandatory
+   check that is incomplete. A blocked or unexecuted check never counts as
+   passed.
+2. **Ask the Developer to run the check.** Request it explicitly, for an
+   authorized environment. For each check give the exact working directory,
+   ready-to-run project commands or browser steps, and the expected result.
+3. **Request complete evidence.**
+   - Terminal checks: provide commands that save stdout, stderr and the exit
+     status to a log file, and print only a short summary and the log path.
+   - Browser checks: name the observations or artifacts required, such as the
+     URL, the visible result, console errors or a screenshot.
+4. **Analyze the returned evidence.** Distinguish a blocked check from a failed
+   check, and a regression caused by the task from a pre-existing failure. Fix
+   regressions within the task scope and repeat the required checks until they
+   pass. Document any pre-existing failure that affects acceptance and
+   coordinate it with the Developer.
+
+Use approved project procedures, preserve active services and keep tests
+intact. Do not bypass an execution restriction by changing infrastructure,
+permissions or configuration without authorization.
+
+Implementation, verification, acceptance and commit readiness are separate
+states. Report the task with one of these statuses:
+
+| Status | Meaning |
+|---|---|
+| IMPLEMENTED — VERIFICATION PENDING | Implementation is complete and mandatory checks remain incomplete. |
+| WAITING FOR DEVELOPER VERIFICATION | The Developer has been asked to run the checks and the evidence is pending. |
+| READY FOR ACCEPTANCE | All mandatory checks passed and their results are recorded. |
+
+The task stays open while mandatory verification is incomplete. The status
+moves from the first row to the second when the request is sent, and to the
+third only after the returned evidence shows every mandatory check passing.
+While verification is incomplete, the agent does not declare the task accepted
+or the change ready to commit. After acceptance, the commit rules in section 4
+and `commit.md` apply unchanged.
 
 ## 4. Commit cadence and size
 

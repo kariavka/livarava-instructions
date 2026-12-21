@@ -107,4 +107,5 @@ higher one: a source comparison is not visual or runtime verification.
 | Visual | Rendered output inspected in a real browser | screenshot or DOM inspection |
 
 When the only runner is unavailable, report the level as "Source only; runner
-unavailable: <reason>".
+unavailable: <reason>", and follow
+[Developer-Assisted Verification](./agent-workflow.md#developer-assisted-verification).
