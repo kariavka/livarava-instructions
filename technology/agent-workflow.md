@@ -95,6 +95,71 @@ While verification is incomplete, the agent does not declare the task accepted
 or the change ready to commit. After acceptance, the commit rules in section 4
 and `commit.md` apply unchanged.
 
+### Autonomous Verification and Agent Permissions
+
+Autonomous verification is the default. Developer-Assisted Verification above
+is the fallback for a mandatory check that is blocked.
+
+1. **Run the checks.** Run every applicable check that the environment and the
+   agent's permissions authorize. Record the actual results, with counts.
+2. **Investigate failures.** Fix regressions caused by the task within its
+   scope and rerun the checks until they pass. Document pre-existing failures.
+3. **Fall back when blocked.** If a mandatory check cannot run, follow
+   Developer-Assisted Verification. Do not widen permissions or change
+   infrastructure to get around the block.
+4. **Keep the handoff sequence.** Agent report, ChatGPT review, CTO acceptance,
+   Developer commit. Acceptance, commit and scope-protection rules are
+   unchanged by this section.
+
+#### Reference permission setup
+
+The Developer may allow a small set of read-only or verification targets so
+that agents run them without a manual approval. Verified on `livarava-develop`
+in the Community checkout:
+
+| Agent | File | Entries |
+|---|---|---|
+| Codex | `~/.codex/rules/default.rules` | `prefix_rule(pattern=["make", "status"], decision="allow")`, `prefix_rule(pattern=["make", "test"], decision="allow")`, `prefix_rule(pattern=["make", "lint"], decision="allow")` |
+| Claude Code | `~/.claude/settings.json`, `permissions.allow` | `"Bash(make status)"`, `"Bash(make test)"`, `"Bash(make lint)"` |
+
+These entries are additions to existing configuration, never a replacement.
+The Developer applies them as follows:
+
+1. Back up each file before editing, for example `cp <file> <file>.bak`.
+2. Review the `status`, `test` and `lint` target definitions and every recipe
+   dependency they call, and confirm that none builds, restarts, deploys or
+   otherwise changes infrastructure.
+3. Merge the entries into the existing configuration. Keep existing entries and
+   sandbox settings.
+4. Start a fresh agent session; running sessions do not reload the files.
+5. Verify the behavior: each of the three targets runs without an approval
+   prompt, and any other target or command still asks.
+6. Roll back by restoring the backup, or by removing only the added entries.
+
+Scope of these permissions:
+
+- User-level permissions are global: they apply to every checkout the agent
+  opens on that host, not only the one that was verified.
+- A Make target executes repository-controlled code. The command match does
+  not confine what the recipe or its dependencies do, so review a repository's
+  Makefile before relying on the entry there.
+- A verification result in one checkout does not authorize similarly named
+  targets in other checkouts.
+- Preserve sandbox settings. Do not grant blanket Make, Docker or sudo
+  permissions, change Docker socket access, or add approvals for build,
+  restart, deployment or other infrastructure operations.
+
+#### Community reference result, 21.12.2026
+
+On `livarava-develop`, both agents accessed Docker and ran `make status`,
+`make test` and `make lint` without a manual approval. Tests passed 28/28.
+Lint reported 0 errors and 84 warnings. Production builds, other targets, other
+repositories and Copilot are not verified.
+
+Open decisions: whether to extend the setup to other repositories, and whether
+LivaRava CLI should manage this configuration. The second is a separate
+follow-up.
+
 ## 4. Commit cadence and size
 
 - Commit after each accepted logical change. A typical task may take 15–60

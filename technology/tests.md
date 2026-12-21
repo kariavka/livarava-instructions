@@ -109,3 +109,5 @@ higher one: a source comparison is not visual or runtime verification.
 When the only runner is unavailable, report the level as "Source only; runner
 unavailable: <reason>", and follow
 [Developer-Assisted Verification](./agent-workflow.md#developer-assisted-verification).
+Agents run authorized checks themselves first; see
+[Autonomous Verification and Agent Permissions](./agent-workflow.md#autonomous-verification-and-agent-permissions).
