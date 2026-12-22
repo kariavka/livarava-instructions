@@ -99,7 +99,14 @@ services:
   <frontend-service>:
     extra_hosts:
       - 'local.livarava.com:host-gateway'
+      - 'dev.livarava.com:host-gateway'
 ```
+
+Apply both mappings to services that reach LivaRava through Nginx on the Docker
+host during local development, and only to services that use these domains.
+Native Nginx must listen on the Docker gateway address at the required port.
+HTTPS clients inside the container must trust the TLS certificates of the
+corresponding domains.
 
 Use `http://local.livarava.com` as the development Backend origin for
 container-side calls and preserve the API path expected by the client, such as
